@@ -1,0 +1,95 @@
+[
+ {
+  "name": "Moong dal chilla + curd",
+  "protein": 18,
+  "kcal": 320,
+  "time": "Breakfast",
+  "tags": [
+   "high-protein",
+   "quick"
+  ],
+  "hi": "मूंग दाल चीला + दही",
+  "mr": "मूग डाळ चिल्ला + दही"
+ },
+ {
+  "name": "Paneer bhurji + 2 roti",
+  "protein": 24,
+  "kcal": 480,
+  "time": "Lunch",
+  "tags": [
+   "high-protein"
+  ],
+  "hi": "पनीर भुर्जी + 2 रोटी",
+  "mr": "पनीर भुर्जी + 2 पोळ्या"
+ },
+ {
+  "name": "Rajma + rice + salad",
+  "protein": 16,
+  "kcal": 550,
+  "time": "Lunch",
+  "tags": [
+   "filling",
+   "budget"
+  ],
+  "hi": "राजमा + चावल + सलाद",
+  "mr": "राजमा + भात + कोशिंबीर"
+ },
+ {
+  "name": "Soya curry + roti",
+  "protein": 28,
+  "kcal": 460,
+  "time": "Dinner",
+  "tags": [
+   "high-protein",
+   "budget"
+  ],
+  "hi": "सोया करी + रोटी",
+  "mr": "सोया करी + पोळी"
+ },
+ {
+  "name": "Chana chaat + sprouts",
+  "protein": 15,
+  "kcal": 300,
+  "time": "Snack",
+  "tags": [
+   "quick",
+   "budget"
+  ],
+  "hi": "चना चाट + अंकुरित",
+  "mr": "हरभरा चाट + मोड आलेले"
+ },
+ {
+  "name": "Dal tadka + jeera rice + sabzi",
+  "protein": 17,
+  "kcal": 520,
+  "time": "Dinner",
+  "tags": [
+   "balanced"
+  ],
+  "hi": "दाल तड़का + जीरा राइस + सब्ज़ी",
+  "mr": "डाळ तडका + जिरा भात + भाजी"
+ },
+ {
+  "name": "Greek curd bowl + nuts + fruit",
+  "protein": 14,
+  "kcal": 280,
+  "time": "Breakfast",
+  "tags": [
+   "quick"
+  ],
+  "hi": "दही बाउल + मेवे + फल",
+  "mr": "दही वाटी + सुकामेवा + फळं"
+ },
+ {
+  "name": "Tofu stir-fry + millet",
+  "protein": 22,
+  "kcal": 440,
+  "time": "Dinner",
+  "tags": [
+   "high-protein",
+   "light"
+  ],
+  "hi": "टोफू स्टर-फ्राई + बाजरा",
+  "mr": "टोफू स्टर-फ्राय + बाजरी"
+ }
+]
