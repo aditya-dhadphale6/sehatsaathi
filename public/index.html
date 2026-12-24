@@ -1,173 +1,365 @@
-<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SehatSaathi — सेहत साथी</title><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg">
-<meta name="theme-color" content="#0b1020"><meta name="description" content="SehatSaathi — voice-first fitness and habit coach in 11 Indian languages, built on Sarvam AI."><style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0b1020;color:#eef2ff}
-.wrap{max-width:760px;margin:auto;padding:20px}h1{font-size:34px;margin:8px 0}.sub{opacity:.8}
-.card{background:#151c36;border:1px solid #2a3560;border-radius:16px;padding:16px;margin:14px 0}
-button{background:#ff7a1a;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}
-button.alt{background:#26315e}button.chip{background:#1d2750;padding:8px 12px;font-weight:600}
-button:disabled{opacity:.5}select,input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #2a3560;background:#0e1530;color:#fff;margin:6px 0}
-.habit{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #232c52}
-.done{color:#5ee08a}.streak{font-size:40px;font-weight:800;color:#ffb020}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.badge{background:#26315e;padding:3px 9px;border-radius:99px;font-size:12px;vertical-align:middle}
-#chat{display:flex;flex-direction:column;gap:8px;max-height:340px;overflow:auto;margin:10px 0}
-.msg{padding:10px 14px;border-radius:14px;line-height:1.55;max-width:88%;white-space:pre-wrap}
-.msg.me{align-self:flex-end;background:#ff7a1a;color:#fff}.msg.coach{align-self:flex-start;background:#1d2750}
-.week{display:flex;gap:6px;align-items:flex-end;height:84px;margin-top:10px}
-.day{flex:1;text-align:center;font-size:11px;opacity:.9}.bar{background:#26315e;border-radius:6px 6px 0 0;margin:0 auto;width:70%}
-.bar.full{background:#5ee08a}.bar.part{background:#ffb020}label{font-size:14px;opacity:.9}
+<meta name="theme-color" content="#ffffff"><meta name="description" content="SehatSaathi — voice-first fitness and habit coach in 11 Indian languages, built on Sarvam AI.">
+<style>
+:root{--ink:#0d1526;--muted:#7a8699;--line:#e8edf5;--blue:#1677ff;--blue2:#54b9ff;--deep:#0647c9;--soft:#eef5ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#fff;color:var(--ink)}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;min-height:100dvh}
+.serif{font-family:ui-serif,"Noto Serif Devanagari",Georgia,"Times New Roman",serif}
+.wrap{max-width:640px;margin:auto;padding:18px 22px 118px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wordmark{font-size:19px;font-weight:600;letter-spacing:.01em}
+.wordmark small{display:block;font-family:-apple-system,system-ui,sans-serif;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.headright{display:flex;align-items:center;gap:8px}
+.pill{border:1px solid var(--line);background:#fff;border-radius:99px;padding:8px 13px;font-size:13px;color:var(--ink)}
+select.pill{appearance:none;padding-right:13px;max-width:132px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.view{display:none}.view.on{display:block;animation:fade .45s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
-.progress{height:12px;background:#0e1530;border-radius:99px;overflow:hidden;margin:12px 0}
-.progress i{display:block;height:100%;background:linear-gradient(90deg,#ff7a1a,#5ee08a);border-radius:99px;transition:width .5s}
-.hero{background:linear-gradient(135deg,#18224a,#101936);border:1px solid #33427a}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:#5ee08a;color:#062b16;font-weight:800;padding:13px 20px;border-radius:99px;transition:.35s;z-index:9;box-shadow:0 12px 40px #0008}
+/* ---- the liquid saathi ---- */
+.voice{min-height:calc(100dvh - 210px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-top:8px}
+.greet{font-size:clamp(38px,9vw,54px);font-weight:500;line-height:1.12;margin:0}
+.tapline{color:var(--muted);font-size:16px;margin:12px 0 4px}
+.oceanwrap{position:relative;width:100vw;max-width:760px;height:min(46dvh,380px);min-height:270px;margin:18px calc(50% - 50vw) 6px;border:0;background:none;padding:0;overflow:hidden;cursor:pointer}
+@media(min-width:760px){.oceanwrap{margin-left:calc(50% - 380px);margin-right:calc(50% - 380px);border-radius:28px}}
+#ocean{position:absolute;inset:0;width:100%;height:100%;display:block}
+.oceanfade{position:absolute;left:0;right:0;top:0;height:90px;background:linear-gradient(#fff,rgba(255,255,255,0));pointer-events:none}
+.status{font-size:11px;letter-spacing:.26em;text-transform:uppercase;color:var(--blue);min-height:16px;font-weight:600}
+.transcript{max-width:520px;min-height:76px;margin-top:14px}
+.transcript .you{color:var(--muted);font-size:14px;margin:0 0 8px}
+.transcript .coach{font-size:clamp(19px,4.6vw,23px);line-height:1.55;margin:0;font-weight:500}
+.chips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:22px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:10px 16px;font-size:14px}
+.chip:active{background:var(--soft)}
+.controls{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:26px}
+.iconbtn{width:54px;height:54px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:21px;display:grid;place-items:center;color:var(--ink)}
+.iconbtn.primary{background:var(--blue);border-color:var(--blue);color:#fff;width:64px;height:64px;font-size:25px;box-shadow:0 14px 30px rgba(22,119,255,.32)}
+.iconbtn.off{opacity:.38}
+.typebox{display:none;width:100%;max-width:520px;margin-top:20px;gap:8px}
+.typebox.on{display:flex}
+.typebox input{flex:1;border:1px solid var(--line);border-radius:99px;padding:14px 18px;font:inherit;font-size:16px;min-width:0}
+.typebox button{background:var(--blue);color:#fff;border:0;border-radius:99px;padding:0 22px;font-weight:600}
+
+/* ---- today / food: quiet lists, no cards ---- */
+.pagehead{padding:44px 0 8px}
+.pagehead h2{font-size:clamp(34px,8vw,46px);font-weight:500;margin:0;line-height:1.15}
+.pagehead p{color:var(--muted);margin:10px 0 0;font-size:15px}
+.eyebrow{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin:38px 0 6px}
+.streakrow{display:flex;align-items:baseline;gap:14px;margin-top:22px}
+.streak{font-size:64px;font-weight:500;color:var(--blue);line-height:1}
+.progress{height:5px;background:var(--soft);border-radius:99px;overflow:hidden;margin:20px 0 8px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--blue2),var(--blue));border-radius:99px;transition:width .6s ease}
+.habit,.meal{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:17px 2px;border-bottom:1px solid var(--line);font-size:17px}
+.habit .tick{width:30px;height:30px;flex:0 0 30px;border-radius:50%;border:1.5px solid #c9d6ea;background:#fff;color:#fff;display:grid;place-items:center;font-size:15px;padding:0}
+.habit.done .tick{background:var(--blue);border-color:var(--blue)}
+.habit.done .hname{color:var(--muted)}
+.hleft{display:flex;align-items:center;gap:14px;min-width:0}
+.hdel{border:0;background:none;color:#c3ccd9;font-size:17px;padding:6px}
+.addrow{display:flex;gap:8px;margin-top:18px}
+.addrow input{flex:1;border:0;border-bottom:1px solid var(--line);padding:12px 2px;font:inherit;font-size:16px;min-width:0;border-radius:0}
+.addrow button{border:0;background:none;color:var(--blue);font-weight:600;font-size:16px}
+.week{display:flex;gap:8px;align-items:flex-end;height:76px;margin-top:16px}
+.day{flex:1;text-align:center;font-size:11px;color:var(--muted)}
+.bar{background:var(--soft);border-radius:99px;margin:0 auto 7px;width:9px}
+.bar.part{background:#a9d4ff}.bar.full{background:var(--blue)}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.seg button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:10px 16px;font-size:15px;color:var(--ink)}
+.seg button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.checklabel{font-size:14px;color:var(--muted);margin:20px 0 2px}
+.ghost{border:1px solid var(--line);background:#fff;border-radius:99px;padding:12px 20px;font-size:15px;color:var(--ink)}
+.ghost.blue{color:var(--blue);border-color:#cfe4ff;background:var(--soft)}
+.meal b{font-weight:600}.meal .sub{color:var(--muted);font-size:13px}
+.protein{color:var(--blue);font-size:13px;white-space:nowrap;font-weight:600}
+
+/* ---- bottom nav ---- */
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:20;
+ display:flex;gap:4px;background:rgba(255,255,255,.86);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ border:1px solid var(--line);border-radius:99px;padding:6px;box-shadow:0 18px 44px rgba(13,21,38,.12)}
+nav button{border:0;background:none;border-radius:99px;padding:11px 24px;font-size:16px;color:var(--muted)}
+nav button.on{background:var(--blue);color:#fff;font-weight:600}
+
+/* ---- onboarding / toast ---- */
+#onboard{position:fixed;inset:0;background:#fff;z-index:40;display:none;place-items:center;padding:24px}
+#onboard.on{display:grid}
+.ob{width:100%;max-width:420px;text-align:center}
+.ob h2{font-size:44px;font-weight:500;margin:0 0 8px}
+.ob p{color:var(--muted);margin:0 0 30px}
+.ob input,.ob select{width:100%;border:1px solid var(--line);border-radius:16px;padding:16px;font:inherit;font-size:17px;margin:8px 0;background:#fff;color:var(--ink);text-align:center}
+.ob .seg{justify-content:center;margin:14px 0}
+.ob .start{width:100%;background:var(--blue);color:#fff;border:0;border-radius:99px;padding:17px;font-size:17px;font-weight:600;margin-top:18px;box-shadow:0 16px 34px rgba(22,119,255,.30)}
+#toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,70px);background:var(--ink);color:#fff;font-weight:600;
+ padding:13px 22px;border-radius:99px;transition:.35s;z-index:50;box-shadow:0 16px 40px rgba(13,21,38,.22);max-width:88vw;text-align:center}
 #toast.show{transform:translate(-50%,0)}
-.typing{animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.35}}
-@media(max-width:560px){h1{font-size:28px}.wrap{padding:14px}.msg{max-width:96%}button{min-height:44px}}
-.meal{display:flex;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid #232c52}
-.pill{background:#1d2750;border-radius:99px;padding:3px 9px;font-size:12px;white-space:nowrap}
-.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{background:#1d2750}.seg button.on{background:#ff7a1a}
-#onboard{border:2px solid #ff7a1a}.hidden{display:none}</style></head><body><div class="wrap">
-<h1>🌿 SehatSaathi <span class="badge" id="mode">…</span></h1>
-<p class="sub">Voice-first fitness &amp; habit coach in your language — Hindi, Marathi, Tamil, Telugu &amp; more. Built on Sarvam AI.</p>
+.hidden{display:none!important}
+.disclaimer{text-align:center;color:#b6bfce;font-size:12px;margin-top:44px}
+</style></head>
+<body data-state="idle"><div class="wrap">
+<header>
+ <div class="wordmark serif">सेहत साथी<small>SehatSaathi</small></div>
+ <div class="headright">
+  <span class="pill" id="streakPill">🔥 0</span>
+  <select class="pill" id="lang" aria-label="Coach language">
+   <option value="hi-IN">हिन्दी</option><option value="mr-IN">मराठी</option><option value="en-IN">English</option>
+   <option value="ta-IN">தமிழ்</option><option value="te-IN">తెలుగు</option><option value="bn-IN">বাংলা</option>
+   <option value="kn-IN">ಕನ್ನಡ</option><option value="ml-IN">മലയാളം</option><option value="gu-IN">ગુજરાતી</option>
+   <option value="pa-IN">ਪੰਜਾਬੀ</option><option value="od-IN">ଓଡ଼ିଆ</option></select>
+ </div>
+</header>
 
-<div class="card hidden" id="onboard"><h2 style="margin:4px 0">👋 Welcome to SehatSaathi</h2>
-<p class="sub">30 seconds to set up your coach. No account, data stays on your phone.</p>
-<label>Your name</label><input id="obName" maxlength="30" placeholder="e.g. Aditya">
-<label>Your goal</label><div class="seg" id="obGoal">
-<button data-g="fatloss">🔥 Fat loss</button><button data-g="muscle">💪 Muscle</button><button data-g="balanced" class="on">⚖️ Stay fit</button></div>
-<label>Coach language</label><select id="obLang"><option value="hi-IN">हिन्दी Hindi</option><option value="mr-IN">मराठी Marathi</option><option value="en-IN">English</option><option value="ta-IN">தமிழ் Tamil</option><option value="te-IN">తెలుగు Telugu</option></select>
-<button onclick="finishOnboard()" style="width:100%;margin-top:10px">Start my streak →</button></div>
+<!-- साथी : voice first, almost no text -->
+<section class="view on" id="view-voice">
+ <div class="voice">
+  <h1 class="greet serif" id="greeting">नमस्ते</h1>
+  <p class="tapline" id="tapline">पानी ही जीवन है। बोलिए, मैं आपके साथ हूँ।</p>
+  <button class="oceanwrap" id="orbBtn" aria-label="Tap the ocean and speak to your saathi">
+   <canvas id="ocean"></canvas><span class="oceanfade"></span>
+  </button>
+  <div class="status" id="status">Tap to speak</div>
+  <div class="transcript" aria-live="polite">
+   <p class="you hidden" id="youLine"></p>
+   <p class="coach serif" id="coachLine">आज कैसा महसूस हो रहा है?</p>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="controls">
+   <button class="iconbtn" id="typeBtn" aria-label="Type instead">⌨️</button>
+   <button class="iconbtn primary" id="recBtn" aria-label="Speak">🎤</button>
+   <button class="iconbtn" id="listenBtn" aria-label="Listen to reply">🔊</button>
+   <button class="iconbtn" id="voiceToggle" aria-label="Voice replies on or off">🗣️</button>
+  </div>
+  <div class="typebox" id="typebox">
+   <input id="msg" maxlength="1000" placeholder="यहाँ लिखिए…">
+   <button id="askBtn">→</button>
+  </div>
+ </div>
+</section>
 
-<div class="card" id="checkinCard"><h3 style="margin:4px 0">🌅 Daily check-in</h3>
-<p class="sub" id="checkinState">How are you today? Coach adapts to this.</p>
-<label>Energy</label><div class="seg" data-k="energy"><button data-v="low">😴 Low</button><button data-v="ok">🙂 OK</button><button data-v="high">⚡ High</button></div>
-<label>Sleep last night</label><div class="seg" data-k="sleep"><button data-v="poor">😖 Poor</button><button data-v="ok">🙂 OK</button><button data-v="great">😴 Great</button></div>
-<label>Body</label><div class="seg" data-k="body"><button data-v="sore">🤕 Sore</button><button data-v="fine">✅ Fine</button></div>
-<button class="alt" onclick="coachFromCheckin()" style="margin-top:10px">Ask coach for today's plan</button></div>
+<!-- आज -->
+<section class="view" id="view-today">
+ <div class="pagehead"><h2 class="serif">आज</h2><p id="todayLine">छोटा कदम, हर दिन।</p></div>
+ <div class="streakrow"><div class="streak serif" id="streak">0</div>
+  <div style="color:var(--muted);font-size:15px">दिन की streak<br>आज <span id="todayScore">0/5</span> · सर्वश्रेष्ठ <span id="best">0</span></div></div>
+ <div class="progress" aria-label="Today progress"><i id="progressBar" style="width:0%"></i></div>
+ <div id="habits"></div>
+ <div class="addrow"><input id="newHabit" maxlength="60" placeholder="नई आदत जोड़िए…"><button onclick="addHabit()">जोड़ें</button></div>
+ <p class="eyebrow">पिछले 7 दिन</p><div class="week" id="week"></div>
 
-<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:4px 0">🥗 Vegetarian meal ideas</h3>
-<button class="alt" onclick="loadMeals()">↻ Refresh</button></div><div id="meals"><p class="sub">Loading…</p></div></div>
-<div class="card hero"><p class="sub" id="greeting" style="margin:0 0 6px"></p><div class="row" style="justify-content:space-between">
-<div><div class="streak" id="streak">0 🔥</div><div>day streak · today: <span id="todayScore">0/5</span> · best: <span id="best">0</span></div></div>
-<button class="alt" onclick="shareCard()">📸 Streak card</button></div>
-<div class="progress" aria-label="Today progress"><i id="progressBar" style="width:0%"></i></div><div id="habits"></div>
-<div class="row"><input id="newHabit" maxlength="60" placeholder="Add habit e.g. 20 push-ups" style="flex:1"><button onclick="addHabit()">Add</button></div>
-<div class="week" id="week"></div><p class="sub" style="margin:4px 0 0">Last 7 days</p></div>
+ <p class="eyebrow">Daily check-in · आज कैसा है?</p>
+ <div id="checkinCard">
+  <p class="checklabel">ऊर्जा</p>
+  <div class="seg" data-k="energy"><button data-v="low">😴 कम</button><button data-v="ok">🙂 ठीक</button><button data-v="high">⚡ भरपूर</button></div>
+  <p class="checklabel">नींद</p>
+  <div class="seg" data-k="sleep"><button data-v="poor">😖 खराब</button><button data-v="ok">🙂 ठीक</button><button data-v="great">😴 गहरी</button></div>
+  <p class="checklabel">शरीर</p>
+  <div class="seg" data-k="body"><button data-v="sore">🤕 दर्द</button><button data-v="fine">✅ ठीक</button></div>
+  <p class="checklabel hidden" id="checkinState"></p>
+  <div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">
+   <button class="ghost blue" onclick="coachFromCheckin()">साथी से आज का plan पूछें</button>
+   <button class="ghost" onclick="shareCard()">📸 Streak card</button>
+  </div>
+ </div>
+</section>
 
-<div class="card"><label>Coach language</label>
-<select id="lang"><option value="hi-IN">हिन्दी Hindi</option><option value="mr-IN">मराठी Marathi</option><option value="en-IN">English</option>
-<option value="ta-IN">தமிழ் Tamil</option><option value="te-IN">తెలుగు Telugu</option><option value="bn-IN">বাংলা Bengali</option>
-<option value="kn-IN">ಕನ್ನಡ Kannada</option><option value="ml-IN">മലയാളം Malayalam</option><option value="gu-IN">ગુજરાતી Gujarati</option>
-<option value="pa-IN">ਪੰਜਾਬੀ Punjabi</option><option value="od-IN">ଓଡ଼ିଆ Odia</option></select>
-<div class="row" id="chips"></div>
-<div id="chat"><div class="msg coach">नमस्ते! मैं तुम्हारा सेहत साथी हूँ। आज कैसा महसूस हो रहा है?</div></div>
-<textarea id="msg" rows="2" maxlength="1000" placeholder="आज मैं थका हुआ हूँ, क्या करूँ? / I feel tired today…"></textarea>
-<div class="row"><button id="askBtn" onclick="ask()">🎙️ Ask coach</button>
-<button class="alt" id="recBtn" onclick="record()">🎤 Speak</button>
-<button class="alt" onclick="speak()">🔊 Listen</button>
-<label><input type="checkbox" id="autoSpeak" style="width:auto"> Auto-listen</label></div></div>
-<div id="toast" role="status" aria-live="polite"></div><p class="sub">Not medical advice. For pain or injury, see a doctor.</p></div>
+<!-- खाना -->
+<section class="view" id="view-food">
+ <div class="pagehead"><h2 class="serif">खाना</h2><p>meal ideas · शाकाहारी, सरल, घर जैसा।</p></div>
+ <div id="meals" style="margin-top:18px"><p style="color:var(--muted)">…</p></div>
+ <div style="margin-top:24px"><button class="ghost blue" onclick="loadMeals()">↻ और विकल्प</button></div>
+ <p class="disclaimer">Not medical advice. For pain or injury, see a doctor.</p>
+</section>
+</div>
+
+<nav aria-label="SehatSaathi">
+ <button class="on" data-view="voice">साथी</button>
+ <button data-view="today">आज</button>
+ <button data-view="food">खाना</button>
+</nav>
+
+<div id="onboard"><div class="ob">
+ <h2 class="serif">नमस्ते</h2>
+ <p>मैं आपका सेहत साथी हूँ।<br>बस बोलिए — लिखने की ज़रूरत नहीं।</p>
+ <input id="obName" maxlength="30" placeholder="आपका नाम">
+ <div class="seg" id="obGoal">
+  <button data-g="fatloss">🔥 वज़न घटाना</button><button data-g="muscle">💪 मज़बूती</button><button data-g="balanced" class="on">⚖️ स्वस्थ रहना</button></div>
+ <select id="obLang"><option value="hi-IN">हिन्दी</option><option value="mr-IN">मराठी</option><option value="en-IN">English</option><option value="ta-IN">தமிழ்</option><option value="te-IN">తెలుగు</option></select>
+ <button class="start" onclick="finishOnboard()">शुरू करें →</button>
+</div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// Local date key (NOT toISOString/UTC — that breaks streaks for IST users after midnight)
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=key(new Date());
-let habits,log;try{habits=JSON.parse(localStorage.getItem('ss_habits'))||null;log=JSON.parse(localStorage.getItem('ss_log'))||{}}catch(e){habits=null;log={}}
-habits=habits||["20-min walk","2L water","No junk food","10-min stretch","Sleep by 11"];log[today]=log[today]||[];
-let history=[];let profileEarly={};try{profileEarly=JSON.parse(localStorage.getItem('ss_profile'))||{}}catch(e){} // last turns sent to coach for real conversation
+let habits,log,profile={},checkins={};
+try{habits=JSON.parse(localStorage.getItem('ss_habits'))||null;log=JSON.parse(localStorage.getItem('ss_log'))||{};
+ profile=JSON.parse(localStorage.getItem('ss_profile'))||{};checkins=JSON.parse(localStorage.getItem('ss_checkins'))||{}}catch(e){habits=null;log={}}
+habits=habits||["20 मिनट टहलना","2 लीटर पानी","जंक फूड नहीं","10 मिनट स्ट्रेच","11 बजे सोना"];log[today]=log[today]||[];
+let history=[],voiceOn=localStorage.getItem('ss_voice')!=='off',lastReply='';
+const GREET={'hi-IN':['नमस्ते','पानी ही जीवन है। बोलिए, मैं आपके साथ हूँ।','आज कैसा महसूस हो रहा है?'],
+ 'mr-IN':['नमस्कार','बोला, मी सोबत आहे.','आज कसं वाटतंय?'],
+ 'en-IN':['Hello','Speak, I am with you.','How are you feeling today?'],
+ 'ta-IN':['வணக்கம்','பேசுங்கள், நான் உடன் இருக்கிறேன்.','இன்று எப்படி உணர்கிறீர்கள்?'],
+ 'te-IN':['నమస్కారం','మాట్లాడండి, నేను మీతో ఉన్నాను.','ఈరోజు ఎలా అనిపిస్తోంది?'],
+ 'bn-IN':['নমস্কার','বলুন, আমি সঙ্গে আছি।','আজ কেমন লাগছে?'],
+ 'kn-IN':['ನಮಸ್ಕಾರ','ಮಾತನಾಡಿ, ನಾನು ಜೊತೆಗಿದ್ದೇನೆ.','ಇಂದು ಹೇಗೆ ಅನಿಸುತ್ತಿದೆ?'],
+ 'ml-IN':['നമസ്കാരം','സംസാരിക്കൂ, ഞാൻ കൂടെയുണ്ട്.','ഇന്ന് എങ്ങനെ തോന്നുന്നു?'],
+ 'gu-IN':['નમસ્તે','બોલો, હું સાથે છું.','આજે કેવું લાગે છે?'],
+ 'pa-IN':['ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ','ਬੋਲੋ, ਮੈਂ ਨਾਲ ਹਾਂ।','ਅੱਜ ਕਿਵੇਂ ਮਹਿਸੂਸ ਹੋ ਰਿਹਾ ਹੈ?'],
+ 'od-IN':['ନମସ୍କାର','କୁହନ୍ତୁ, ମୁଁ ସାଙ୍ଗରେ ଅଛି।','ଆଜି କେମିତି ଲାଗୁଛି?']};
+function setState(state,label){document.body.dataset.state=state;$('status').textContent=label||''}
+function applyLang(){const g=GREET[$('lang').value]||GREET['hi-IN'];
+ $('greeting').textContent=g[0]+(profile.name?', '+profile.name:'');$('tapline').textContent=g[1];
+ if(!lastReply)$('coachLine').textContent=g[2];localStorage.setItem('ss_lang',$('lang').value)}
 function save(){localStorage.setItem('ss_habits',JSON.stringify(habits));localStorage.setItem('ss_log',JSON.stringify(log));render()}
 function dayScore(k){return habits.length?(log[k]||[]).length/habits.length:0}
 function streaks(){let s=0,d=new Date();while(true){const k=key(d);
   if(dayScore(k)>=0.5)s++;else if(k!==today)break;d.setDate(d.getDate()-1);if(s>730)break}
-  let best=s,run=0;const days=Object.keys(log).sort();
-  for(const k of days){run=dayScore(k)>=0.5?run+1:0;best=Math.max(best,run)}return{s,best}}
-function render(){$('habits').innerHTML=habits.map((h,i)=>`<div class="habit"><span class="${log[today].includes(i)?'done':''}">${log[today].includes(i)?'✅':'⬜'} ${esc(h)}</span>
-<span class="row"><button class="alt" onclick="toggle(${i})">${log[today].includes(i)?'Undo':'Done'}</button>
-<button class="alt" onclick="delHabit(${i})" title="Remove habit">✕</button></span></div>`).join('');
- $('todayScore').textContent=log[today].length+'/'+habits.length;$('progressBar').style.width=(habits.length?log[today].length/habits.length*100:0)+'%';
- const{s,best}=streaks();$('streak').textContent=s+' 🔥';$('best').textContent=best;
+  let best=s,run=0;for(const k of Object.keys(log).sort()){run=dayScore(k)>=0.5?run+1:0;best=Math.max(best,run)}return{s,best}}
+function render(){$('habits').innerHTML=habits.map((h,i)=>`<div class="habit ${log[today].includes(i)?'done':''}">
+  <span class="hleft"><button class="tick" onclick="toggle(${i})" aria-label="Done">${log[today].includes(i)?'✓':''}</button><span class="hname">${esc(h)}</span></span>
+  <button class="hdel" onclick="delHabit(${i})" aria-label="Remove">✕</button></div>`).join('');
+ $('todayScore').textContent=log[today].length+'/'+habits.length;
+ $('progressBar').style.width=(habits.length?log[today].length/habits.length*100:0)+'%';
+ const{s,best}=streaks();$('streak').textContent=s;$('best').textContent=best;$('streakPill').textContent='🔥 '+s;
  $('week').innerHTML=[...Array(7)].map((_,n)=>{const d=new Date();d.setDate(d.getDate()-(6-n));const k=key(d),sc=dayScore(k);
-  return `<div class="day"><div class="bar ${sc>=0.99?'full':sc>0?'part':''}" style="height:${Math.max(6,sc*56)}px"></div>${'SMTWTFS'[d.getDay()]}<br>${(log[k]||[]).length}/${habits.length}</div>`}).join('')}
+  return `<div class="day"><div class="bar ${sc>=0.99?'full':sc>0?'part':''}" style="height:${Math.max(8,sc*48)}px"></div>${'SMTWTFS'[d.getDay()]}</div>`}).join('')}
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
-function toggle(i){const a=log[today];if(a.includes(i))a.splice(a.indexOf(i),1);else{a.push(i);toast(a.length===habits.length?'🎉 All habits done today!':'✅ '+habits[i]+' done')}save()}
+function toggle(i){const a=log[today];if(a.includes(i))a.splice(a.indexOf(i),1);
+ else{a.push(i);toast(a.length===habits.length?'🎉 आज सब पूरा!':'✓ '+habits[i])}save()}
 function delHabit(i){habits.splice(i,1);for(const k in log)log[k]=log[k].filter(x=>x!==i).map(x=>x>i?x-1:x);save()}
 function addHabit(){const v=$('newHabit').value.trim().slice(0,60);if(v&&habits.length<12){habits.push(v);$('newHabit').value='';save()}}
-const CHIPS=[['😴 थका हूँ','I feel tired today'],['🥗 Meal idea','Suggest a vegetarian meal for today'],['💪 Workout','Give me today\'s workout'],['📊 Weekly report','Give my weekly report'],['💧 Water','Remind me about water']];
+const CHIPS=[['😴 थका हूँ','I feel tired today'],['🥗 आज का खाना','Suggest a vegetarian meal for today'],['💪 आज का व्यायाम',"Give me today's workout"]];
 $('chips').innerHTML=CHIPS.map(c=>`<button class="chip" onclick="chip('${c[1]}')">${c[0]}</button>`).join('');
 function chip(t){$('msg').value=t;ask()}
-function bubble(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;$('chat').appendChild(d);$('chat').scrollTop=1e9;return d}
-function context(){const{s}=streaks();const wk=[...Array(7)].map((_,n)=>{const d=new Date();d.setDate(d.getDate()-n);return (log[key(d)]||[]).length}).join(',');
- return `Streak ${s} days. Today ${log[today].length}/${habits.length} done: ${log[today].map(i=>habits[i]).join(', ')||'none yet'}. Pending: ${habits.filter((_,i)=>!log[today].includes(i)).join(', ')}. Last7days done-counts: ${wk}.`}
-async function ask(){const text=$('msg').value.trim();$('askBtn').disabled=true;
- if(text)bubble(text,'me');const wait=bubble('Coach is thinking…','coach');wait.classList.add('typing');
+function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='view-'+name));
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.view===name));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+function context(){const{s}=streaks();const c=checkins[today]||{};
+ const wk=[...Array(7)].map((_,n)=>{const d=new Date();d.setDate(d.getDate()-n);return (log[key(d)]||[]).length}).join(',');
+ return `Streak ${s} days. Today ${log[today].length}/${habits.length} done: ${log[today].map(i=>habits[i]).join(', ')||'none yet'}. Pending: ${habits.filter((_,i)=>!log[today].includes(i)).join(', ')}. Last7days done-counts: ${wk}. Name ${profile.name||'user'}, goal ${profile.goal||'balanced'}, check-in energy ${c.energy||'-'} sleep ${c.sleep||'-'} body ${c.body||'-'}.`}
+async function ask(){const text=$('msg').value.trim();if(!text)return;
+ $('youLine').textContent=text;$('youLine').classList.remove('hidden');$('msg').value='';
+ setState('thinking','Thinking');$('coachLine').textContent='…';
  try{const r=await fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({message:text,language:$('lang').value,context:context(),history})});
-  const j=await r.json();wait.textContent=j.reply;$('mode').textContent=j.mode;
-  history.push({role:'user',content:text||'Motivate me'},{role:'assistant',content:j.reply});history=history.slice(-6);
-  $('msg').value='';if($('autoSpeak').checked)speak(j.reply);
- }catch(e){wait.textContent='Network issue — check connection and try again.'}
- $('askBtn').disabled=false;$('chat').scrollTop=1e9}
-async function speak(text){text=text||[...document.querySelectorAll('.msg.coach')].pop()?.textContent||'';
+   body:JSON.stringify({message:text,language:$('lang').value,context:context(),history})});
+  const j=await r.json();lastReply=j.reply;$('coachLine').textContent=j.reply;
+  history.push({role:'user',content:text},{role:'assistant',content:j.reply});history=history.slice(-6);
+  if(voiceOn)speak(j.reply);else setState('idle','Tap to speak');
+ }catch(e){$('coachLine').textContent='Network issue — फिर कोशिश कीजिए।';setState('idle','Tap to speak')}}
+async function speak(text){text=text||lastReply||$('coachLine').textContent;if(!text)return;
+ setState('speaking','Speaking');
  try{const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,language:$('lang').value})});
-  const j=await r.json();if(j.audio){new Audio('data:audio/wav;base64,'+j.audio).play();return}}catch(e){}
- const u=new SpeechSynthesisUtterance(text);u.lang=$('lang').value;speechSynthesis.cancel();speechSynthesis.speak(u)}
-// Voice: MediaRecorder -> Sarvam Saaras (/api/stt); Web Speech fallback in demo mode
-let recorder=null,chunks=[];
+  const j=await r.json();if(j.audio){const a=new Audio('data:audio/wav;base64,'+j.audio);
+   a.onended=()=>setState('idle','Tap to speak');a.onerror=()=>setState('idle','Tap to speak');await a.play();return}}catch(e){}
+ const u=new SpeechSynthesisUtterance(text);u.lang=$('lang').value;u.rate=.96;
+ u.onend=()=>setState('idle','Tap to speak');speechSynthesis.cancel();speechSynthesis.speak(u)}
+/* Voice in: mic level drives the liquid orb, then Saaras transcribes */
+let recorder=null,chunks=[],audioCtx=null,levelRaf=null;
+/* The ocean: water is life, good life is good sehat.
+   Idle = calm tide. Listening = your voice raises the waves.
+   Thinking = deep slow swell. Speaking = waves roll toward you. */
+let micLevel=0;
+const ocean=(()=>{const cv=$('ocean'),ctx=cv.getContext('2d');let W=0,H=0,t=0,amp=8,energy=0;
+ const bubbles=Array.from({length:42},()=>({x:Math.random(),y:Math.random(),r:.8+Math.random()*2.6,s:.12+Math.random()*.5}));
+ function size(){const d=Math.min(2,window.devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;
+  cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+ size();addEventListener('resize',size);
+ const layers=[
+  {base:.30,a:.55,len:.0075,sp:.55,col:'rgba(125,211,252,.38)'},
+  {base:.40,a:.75,len:.0060,sp:.80,col:'rgba(84,185,255,.45)'},
+  {base:.52,a:1.0,len:.0048,sp:1.05,col:'rgba(22,119,255,.62)'},
+  {base:.66,a:1.25,len:.0038,sp:1.35,col:'rgba(8,84,220,.82)'},
+  {base:.82,a:1.5,len:.0030,sp:1.7,col:'rgba(4,55,170,.96)'}];
+ function frame(){t+=.016;const st=document.body.dataset.state;
+  const target=st==='listening'?10+micLevel*95:st==='speaking'?30+Math.abs(Math.sin(t*3.4))*34:st==='thinking'?20:8;
+  amp+=(target-amp)*.055;energy+=(((st==='listening'||st==='speaking')?1:0)-energy)*.04;
+  ctx.clearRect(0,0,W,H);
+  const sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'rgba(255,255,255,0)');
+  sky.addColorStop(.35,'rgba(219,240,255,.55)');sky.addColorStop(1,'rgba(191,228,255,.9)');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  for(const L of layers){ctx.beginPath();
+   for(let x=0;x<=W;x+=3){const y=H*L.base
+     +Math.sin(x*L.len+t*L.sp*2.1)*amp*L.a
+     +Math.sin(x*L.len*2.7-t*L.sp*3.3)*amp*L.a*.38
+     +Math.sin(x*.021+t*4.2)*energy*5;
+    x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}
+   ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.fillStyle=L.col;ctx.fill();
+   ctx.strokeStyle='rgba(255,255,255,'+(.28+energy*.45)+')';ctx.lineWidth=1.4;ctx.stroke()}
+  for(const b of bubbles){b.y-=b.s*(0.25+energy*1.6)/H*3;if(b.y<.34){b.y=1;b.x=Math.random()}
+   ctx.beginPath();ctx.arc(b.x*W,b.y*H,b.r,0,7);
+   ctx.fillStyle='rgba(255,255,255,'+(.12+energy*.4)+')';ctx.fill()}
+  const glint=ctx.createRadialGradient(W*.5,H*.34,10,W*.5,H*.34,W*.55);
+  glint.addColorStop(0,'rgba(255,255,255,'+(.20+energy*.25)+')');glint.addColorStop(1,'rgba(255,255,255,0)');
+  ctx.fillStyle=glint;ctx.fillRect(0,0,W,H);
+  requestAnimationFrame(frame)}
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){amp=6;frame()}
+ else requestAnimationFrame(frame);
+ return{setLevel(v){micLevel=v}}})();
+function driveOrb(stream){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+ const src=audioCtx.createMediaStreamSource(stream),an=audioCtx.createAnalyser();an.fftSize=512;src.connect(an);
+ const data=new Uint8Array(an.fftSize);
+ const loop=()=>{an.getByteTimeDomainData(data);let sum=0;
+  for(const v of data){const x=(v-128)/128;sum+=x*x}
+  ocean.setLevel(Math.min(1,Math.sqrt(sum/data.length)*3.2));
+  levelRaf=requestAnimationFrame(loop)};loop()}catch(e){}}
+function stopOrb(){if(levelRaf)cancelAnimationFrame(levelRaf);if(audioCtx)audioCtx.close().catch(()=>{});
+ audioCtx=null;ocean.setLevel(0)}
 async function record(){if(recorder){recorder.stop();return}
  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});
-  recorder=new MediaRecorder(stream);chunks=[];
+  recorder=new MediaRecorder(stream);chunks=[];driveOrb(stream);
+  setState('listening','Listening');$('recBtn').textContent='⏹';
   recorder.ondataavailable=e=>chunks.push(e.data);
-  recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());$('recBtn').textContent='🎤 Speak';const blob=new Blob(chunks,{type:recorder.mimeType});recorder=null;
+  recorder.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());stopOrb();$('recBtn').textContent='🎤';
+   const blob=new Blob(chunks,{type:recorder.mimeType});recorder=null;setState('thinking','Thinking');
    try{const r=await fetch('/api/stt',{method:'POST',headers:{'Content-Type':blob.type,'x-language':$('lang').value},body:blob});
     const j=await r.json();if(j.transcript){$('msg').value=j.transcript;ask();return}}catch(e){}
    webSpeech()};
-  recorder.start();$('recBtn').textContent='⏹ Stop';setTimeout(()=>recorder&&recorder.stop(),20000);
+  recorder.start();setTimeout(()=>recorder&&recorder.stop(),20000);
  }catch(e){webSpeech()}}
 function webSpeech(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){alert('Voice input needs Chrome or mic permission');return}
- const r=new SR();r.lang=$('lang').value;r.onresult=e=>{$('msg').value=e.results[0][0].transcript;ask()};r.start()}
+ if(!SR){setState('idle','Tap to speak');toast('🎤 Mic permission चाहिए');return}
+ const r=new SR();r.lang=$('lang').value;setState('listening','Listening');
+ r.onresult=e=>{$('msg').value=e.results[0][0].transcript;ask()};
+ r.onend=()=>{if(document.body.dataset.state==='listening')setState('idle','Tap to speak')};r.start()}
 function shareCard(){const{s}=streaks();const c=document.createElement('canvas');c.width=1080;c.height=1080;const x=c.getContext('2d');
- x.fillStyle='#0b1020';x.fillRect(0,0,1080,1080);x.fillStyle='#ff7a1a';x.fillRect(0,980,1080,100);
- x.fillStyle='#eef2ff';x.textAlign='center';x.font='bold 72px system-ui';x.fillText('🌿 SehatSaathi',540,220);
- x.font='bold 300px system-ui';x.fillStyle='#ffb020';x.fillText(s+' 🔥',540,580);
- x.font='56px system-ui';x.fillStyle='#eef2ff';x.fillText('day streak · today '+log[today].length+'/'+habits.length,540,700);
- x.font='44px system-ui';x.fillText('Consistency beats intensity.',540,800);
- x.fillStyle='#fff';x.font='bold 40px system-ui';x.fillText('Voice coach in your language · Sarvam AI',540,1045);
+ x.fillStyle='#ffffff';x.fillRect(0,0,1080,1080);
+ const g=x.createRadialGradient(430,360,60,540,470,420);g.addColorStop(0,'#7dd3fc');g.addColorStop(.55,'#1677ff');g.addColorStop(1,'#0647c9');
+ x.fillStyle=g;x.beginPath();x.arc(540,470,300,0,7);x.fill();
+ x.fillStyle='#ffffff';x.textAlign='center';x.font='500 300px Georgia,serif';x.fillText(s,540,580);
+ x.fillStyle='#0d1526';x.font='500 64px Georgia,serif';x.fillText('सेहत साथी',540,880);
+ x.fillStyle='#7a8699';x.font='40px system-ui';x.fillText('day streak · आज '+log[today].length+'/'+habits.length+' · Sarvam AI',540,950);
  const a=document.createElement('a');a.download='sehatsaathi-streak.png';a.href=c.toDataURL('image/png');a.click()}
-fetch('/api/health').then(r=>r.json()).then(j=>$('mode').textContent=j.mode==='sarvam'?'Sarvam live':'demo mode').catch(()=>{});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
-const hr=new Date().getHours();$('greeting').textContent=(hr<12?'🌅 Good morning':hr<17?'☀️ Good afternoon':'🌙 Good evening')+(profileEarly.name?', '+profileEarly.name:'')+' — one small step today.';
-$('lang').value=localStorage.getItem('ss_lang')||'hi-IN';$('lang').onchange=()=>localStorage.setItem('ss_lang',$('lang').value);
-$('msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
-$('newHabit').addEventListener('keydown',e=>{if(e.key==='Enter')addHabit()});
-
-// --- Onboarding + check-in + meals ---
-let profile={};try{profile=JSON.parse(localStorage.getItem('ss_profile'))||{}}catch(e){}
-let checkins={};try{checkins=JSON.parse(localStorage.getItem('ss_checkins'))||{}}catch(e){}
-if(!profile.name)$('onboard').classList.remove('hidden');
-document.querySelectorAll('#obGoal button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#obGoal button').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
-function finishOnboard(){profile={name:$('obName').value.trim().slice(0,30)||'Friend',goal:document.querySelector('#obGoal .on').dataset.g};
- localStorage.setItem('ss_profile',JSON.stringify(profile));localStorage.setItem('ss_lang',$('obLang').value);$('lang').value=$('obLang').value;
- $('onboard').classList.add('hidden');toast('🌿 Welcome, '+profile.name+'!');loadMeals();
+async function loadMeals(){try{const r=await fetch('/api/meals',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({goal:profile.goal||'balanced',language:$('lang').value})});const j=await r.json();
+ $('meals').innerHTML=j.meals.map(m=>`<div class="meal"><span><b>${esc(m.display)}</b><br><span class="sub">${esc(m.time)} · ${m.kcal} kcal</span></span>
+  <span class="protein">${m.protein}g protein</span></div>`).join('')}catch(e){$('meals').innerHTML='<p style="color:var(--muted)">…</p>'}}
+function coachFromCheckin(){const c=checkins[today]||{};showView('voice');
+ $('msg').value=`Daily check-in: energy ${c.energy||'?'}, sleep ${c.sleep||'?'}, body ${c.body||'?'}. Goal ${profile.goal||'balanced'}. Give today's plan in 3 small steps.`;ask()}
+function finishOnboard(){profile={name:$('obName').value.trim().slice(0,30)||'',goal:document.querySelector('#obGoal .on').dataset.g};
+ localStorage.setItem('ss_profile',JSON.stringify(profile));$('lang').value=$('obLang').value;
+ $('onboard').classList.remove('on');applyLang();loadMeals();toast('🌿 नमस्ते'+(profile.name?', '+profile.name:'')+'!');
  $('msg').value='I just joined. My goal is '+profile.goal+'. Give me my first small step for today.';ask()}
+document.querySelectorAll('#obGoal button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#obGoal button').forEach(x=>x.classList.remove('on'));b.classList.add('on')});
 document.querySelectorAll('#checkinCard .seg').forEach(seg=>{const k=seg.dataset.k;
  seg.querySelectorAll('button').forEach(b=>{if(checkins[today]?.[k]===b.dataset.v)b.classList.add('on');
   b.onclick=()=>{checkins[today]=checkins[today]||{};checkins[today][k]=b.dataset.v;
    localStorage.setItem('ss_checkins',JSON.stringify(checkins));
-   seg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');checkinState()}})});
-function checkinState(){const c=checkins[today];if(c&&Object.keys(c).length)
- $('checkinState').textContent='✅ Checked in: '+Object.entries(c).map(([k,v])=>k+' '+v).join(' · ')}
-function coachFromCheckin(){const c=checkins[today]||{};
- $('msg').value=`Daily check-in: energy ${c.energy||'?'}, sleep ${c.sleep||'?'}, body ${c.body||'?'}. Goal ${profile.goal||'balanced'}. Give today's plan in 3 small steps.`;ask()}
-async function loadMeals(){try{const r=await fetch('/api/meals',{method:'POST',headers:{'Content-Type':'application/json'},
- body:JSON.stringify({goal:profile.goal||'balanced',language:$('lang').value})});const j=await r.json();
- $('meals').innerHTML=j.meals.map(m=>`<div class="meal"><span><b>${esc(m.display)}</b><br><span class="sub">${esc(m.time)} · ${m.kcal} kcal</span></span>
- <span class="pill">${m.protein}g protein</span></div>`).join('')}catch(e){$('meals').innerHTML='<p class="sub">Meals unavailable offline.</p>'}}
-const _ctx=context;context=function(){const c=checkins[today]||{};
- return _ctx()+` Name ${profile.name||'user'}, goal ${profile.goal||'balanced'}, check-in energy ${c.energy||'-'} sleep ${c.sleep||'-'} body ${c.body||'-'}.`};
-checkinState();loadMeals();
-render();
+   seg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on')}})});
+$('lang').value=localStorage.getItem('ss_lang')||'hi-IN';
+$('lang').onchange=()=>{applyLang();loadMeals()};
+$('orbBtn').onclick=record;$('recBtn').onclick=record;
+$('listenBtn').onclick=()=>speak();
+$('typeBtn').onclick=()=>{$('typebox').classList.toggle('on');if($('typebox').classList.contains('on'))$('msg').focus()};
+$('askBtn').onclick=ask;
+$('msg').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ask()}});
+$('newHabit').addEventListener('keydown',e=>{if(e.key==='Enter')addHabit()});
+function syncVoiceBtn(){$('voiceToggle').classList.toggle('off',!voiceOn)}
+$('voiceToggle').onclick=()=>{voiceOn=!voiceOn;localStorage.setItem('ss_voice',voiceOn?'on':'off');syncVoiceBtn();
+ if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel();toast(voiceOn?'🗣️ आवाज़ चालू':'🔇 आवाज़ बंद')};
+syncVoiceBtn();applyLang();render();loadMeals();
+if(!profile.name&&!localStorage.getItem('ss_profile'))$('onboard').classList.add('on');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 </script></body></html>
