@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     buildCommand: echo "zero dependencies"
-    startCommand: node server.js
+    startCommand: node backend/server.js
     healthCheckPath: /api/health
     envVars:
       - key: SARVAM_API_KEY

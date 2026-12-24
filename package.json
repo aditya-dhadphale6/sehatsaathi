@@ -1,1 +1,12 @@
-{"description":"Voice-first Indian-language fitness & habit coach on Sarvam AI","license":"MIT","main":"server.js","name":"sehatsaathi","scripts":{"start":"node server.js","test":"node test/smoke.js"},"version":"1.0.0"}
+{
+  "description": "Voice-first Indian-language fitness & habit coach on Sarvam AI",
+  "license": "MIT",
+  "main": "backend/server.js",
+  "name": "sehatsaathi",
+  "scripts": {
+    "start": "node backend/server.js",
+    "test": "node tests/smoke.js",
+    "dev": "node backend/server.js"
+  },
+  "version": "1.0.0"
+}
