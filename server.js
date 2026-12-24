@@ -44,6 +44,23 @@ function intentOf(msg=''){ const m = msg.toLowerCase();
   return 'default'; }
 function demoReply(lang, msg){ const pack = DEMO[lang] || DEMO['en-IN']; return pack[intentOf(msg)] || pack.default; }
 
+
+// ---------- Vegetarian meal engine (deterministic, works offline/demo) ----------
+const MEALS=[
+ {name:'Moong dal chilla + curd',protein:18,kcal:320,time:'Breakfast',tags:['high-protein','quick'],hi:'मूंग दाल चीला + दही',mr:'मूग डाळ चिल्ला + दही'},
+ {name:'Paneer bhurji + 2 roti',protein:24,kcal:480,time:'Lunch',tags:['high-protein'],hi:'पनीर भुर्जी + 2 रोटी',mr:'पनीर भुर्जी + 2 पोळ्या'},
+ {name:'Rajma + rice + salad',protein:16,kcal:550,time:'Lunch',tags:['filling','budget'],hi:'राजमा + चावल + सलाद',mr:'राजमा + भात + कोशिंबीर'},
+ {name:'Soya curry + roti',protein:28,kcal:460,time:'Dinner',tags:['high-protein','budget'],hi:'सोया करी + रोटी',mr:'सोया करी + पोळी'},
+ {name:'Chana chaat + sprouts',protein:15,kcal:300,time:'Snack',tags:['quick','budget'],hi:'चना चाट + अंकुरित',mr:'हरभरा चाट + मोड आलेले'},
+ {name:'Dal tadka + jeera rice + sabzi',protein:17,kcal:520,time:'Dinner',tags:['balanced'],hi:'दाल तड़का + जीरा राइस + सब्ज़ी',mr:'डाळ तडका + जिरा भात + भाजी'},
+ {name:'Greek curd bowl + nuts + fruit',protein:14,kcal:280,time:'Breakfast',tags:['quick'],hi:'दही बाउल + मेवे + फल',mr:'दही वाटी + सुकामेवा + फळं'},
+ {name:'Tofu stir-fry + millet',protein:22,kcal:440,time:'Dinner',tags:['high-protein','light'],hi:'टोफू स्टर-फ्राई + बाजरा',mr:'टोफू स्टर-फ्राय + बाजरी'}];
+function mealIdeas(goal='balanced',lang='en-IN'){let list=[...MEALS];
+ if(goal==='muscle')list.sort((a,b)=>b.protein-a.protein);
+ if(goal==='fatloss')list.sort((a,b)=>(b.protein/b.kcal)-(a.protein/a.kcal));
+ const day=new Date().getDate();list=list.slice(day%3).concat(list.slice(0,day%3));
+ return list.slice(0,4).map(m=>({...m,display:lang==='hi-IN'?m.hi:lang==='mr-IN'?m.mr:m.name}));}
+
 // ---------- Sarvam client (timeout + no key/error leakage to clients) ----------
 async function sarvam(pathname, body, isForm=false) {
   const ctl = new AbortController(); const t = setTimeout(()=>ctl.abort(), 25000);
@@ -77,7 +94,7 @@ const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.cs
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/api/health')
-    return json(res, 200, { ok:true, version:'1.1.0', uptime_s:Math.round(process.uptime()), mode: KEY?'sarvam':'demo', languages:Object.keys(LANGS),
+    return json(res, 200, { ok:true, version:'1.2.0', uptime_s:Math.round(process.uptime()), mode: KEY?'sarvam':'demo', languages:Object.keys(LANGS),
       apis:['chat:sarvam-105b-conversations','tts:bulbul:v3','stt:saaras:v4','translate:mayura:v1'] });
   if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
     if (rateLimited(req.socket.remoteAddress || '?')) return json(res, 429, { error:'Too many requests, slow down a little.' });
@@ -97,6 +114,7 @@ const server = http.createServer(async (req, res) => {
       const raw = await readBody(req, 64*1024);
       let b; try { b = JSON.parse(raw.toString() || '{}'); } catch { return json(res, 400, { error:'Invalid JSON.' }); }
       const lang = LANGS[b.language] ? b.language : 'hi-IN'; req._lang=lang; req._msg=String(b.message||'');
+      if (url.pathname === '/api/meals') return json(res,200,{meals:mealIdeas(String(b.goal||'balanced'),lang),mode:'local'});
       if (url.pathname === '/api/coach') {
         const msg = String(b.message||'').slice(0,1000), ctx = String(b.context||'').slice(0,800);
         const history = Array.isArray(b.history) ? b.history.slice(-6)
@@ -141,4 +159,4 @@ const server = http.createServer(async (req, res) => {
         { 'Cache-Control': name === 'index.html' ? 'no-cache' : 'public, max-age=86400' }));
 });
 if (require.main === module) server.listen(PORT, () => console.log(`SehatSaathi http://localhost:${PORT} mode=${KEY?'sarvam':'demo'}`));
-module.exports = { server, DEMO, LANGS, demoReply, intentOf };
+module.exports = { server, DEMO, LANGS, demoReply, intentOf, mealIdeas, MEALS };
