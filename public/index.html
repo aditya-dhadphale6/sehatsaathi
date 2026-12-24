@@ -1,0 +1,47 @@
+<!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SehatSaathi — सेहत साथी</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0b1020;color:#eef2ff}
+.wrap{max-width:760px;margin:auto;padding:20px}h1{font-size:34px;margin:8px 0}.sub{opacity:.8}
+.card{background:#151c36;border:1px solid #2a3560;border-radius:16px;padding:16px;margin:14px 0}
+button{background:#ff7a1a;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}
+button.alt{background:#26315e}select,input,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #2a3560;background:#0e1530;color:#fff;margin:6px 0}
+.habit{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #232c52}
+.done{color:#5ee08a}.streak{font-size:40px;font-weight:800;color:#ffb020}.row{display:flex;gap:8px;flex-wrap:wrap}
+#reply{white-space:pre-wrap;line-height:1.6;font-size:18px}.badge{background:#26315e;padding:3px 9px;border-radius:99px;font-size:12px}
+</style></head><body><div class="wrap">
+<h1>🌿 SehatSaathi <span class="badge" id="mode">…</span></h1>
+<p class="sub">Voice-first fitness &amp; habit coach in your language — Hindi, Marathi, Tamil, Telugu &amp; more. Built on Sarvam AI.</p>
+<div class="card"><div class="streak" id="streak">0 🔥</div><div>day streak · today: <span id="todayScore">0/5</span></div>
+<div id="habits"></div>
+<div class="row"><input id="newHabit" placeholder="Add habit e.g. 20 push-ups" style="flex:1"><button onclick="addHabit()">Add</button></div></div>
+<div class="card"><label>Coach language</label>
+<select id="lang"><option value="hi-IN">हिन्दी Hindi</option><option value="mr-IN">मराठी Marathi</option><option value="en-IN">English</option>
+<option value="ta-IN">தமிழ் Tamil</option><option value="te-IN">తెలుగు Telugu</option><option value="bn-IN">বাংলা Bengali</option>
+<option value="kn-IN">ಕನ್ನಡ Kannada</option><option value="ml-IN">മലയാളം Malayalam</option><option value="gu-IN">ગુજરાતી Gujarati</option>
+<option value="pa-IN">ਪੰਜਾਬੀ Punjabi</option><option value="od-IN">ଓଡ଼ିଆ Odia</option></select>
+<textarea id="msg" rows="3" placeholder="आज मैं थका हुआ हूँ, क्या करूँ? / I feel tired today…"></textarea>
+<div class="row"><button onclick="ask()">🎙️ Ask coach</button><button class="alt" onclick="voice()">🎤 Speak</button>
+<button class="alt" onclick="speak()">🔊 Listen</button></div>
+<p id="reply">Your coach reply will appear here.</p></div>
+<p class="sub">Not medical advice. For pain or injury, see a doctor.</p></div>
+<script>
+const $=id=>document.getElementById(id), today=new Date().toISOString().slice(0,10);
+let habits=JSON.parse(localStorage.getItem('ss_habits')||'["20-min walk","2L water","No junk food","10-min stretch","Sleep by 11"]');
+let log=JSON.parse(localStorage.getItem('ss_log')||'{}'); log[today]=log[today]||[];
+function save(){localStorage.setItem('ss_habits',JSON.stringify(habits));localStorage.setItem('ss_log',JSON.stringify(log));render()}
+function render(){ $('habits').innerHTML=habits.map((h,i)=>`<div class="habit"><span class="${log[today].includes(i)?'done':''}">${log[today].includes(i)?'✅':'⬜'} ${h}</span><button class="alt" onclick="toggle(${i})">${log[today].includes(i)?'Undo':'Done'}</button></div>`).join('');
+ $('todayScore').textContent=log[today].length+'/'+habits.length;
+ let s=0,d=new Date(); while(true){const k=d.toISOString().slice(0,10); if((log[k]||[]).length>=Math.ceil(habits.length/2))s++; else if(k!==today)break; d.setDate(d.getDate()-1); if(s>365)break;} $('streak').textContent=s+' 🔥';}
+function toggle(i){const a=log[today];a.includes(i)?a.splice(a.indexOf(i),1):a.push(i);save()}
+function addHabit(){const v=$('newHabit').value.trim();if(v){habits.push(v);$('newHabit').value='';save()}}
+async function ask(){ $('reply').textContent='…'; const ctx=`Streak habits done today ${log[today].length}/${habits.length}: ${log[today].map(i=>habits[i]).join(', ')}`;
+ const r=await fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:$('msg').value,language:$('lang').value,context:ctx})});
+ const j=await r.json(); $('reply').textContent=j.reply; $('mode').textContent=j.mode; }
+async function speak(){ const text=$('reply').textContent;
+ try{const r=await fetch('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,language:$('lang').value})});const j=await r.json();
+ if(j.audio){new Audio('data:audio/wav;base64,'+j.audio).play();return;}}catch(e){}
+ const u=new SpeechSynthesisUtterance(text);u.lang=$('lang').value;speechSynthesis.speak(u); }
+function voice(){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition; if(!SR){alert('Voice input needs Chrome');return;}
+ const r=new SR();r.lang=$('lang').value;r.onresult=e=>{$('msg').value=e.results[0][0].transcript;ask()};r.start(); }
+fetch('/api/health').then(r=>r.json()).then(j=>$('mode').textContent=j.mode==='sarvam'?'Sarvam live':'demo mode'); render();
+</script></body></html>
