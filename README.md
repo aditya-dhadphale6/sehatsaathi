@@ -26,6 +26,9 @@ India's fitness apps speak English. SehatSaathi speaks *your* language — talk 
 Auth: `api-subscription-key` header (docs.sarvam.ai). Key stays server-side, never in the browser.
 Design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
+## Live verified
+Chat, Bulbul TTS and Mayura translate verified live against Sarvam APIs (25 Dec 2026). Demo mode fallback keeps the product working without a key.
+
 ## Run
 ```bash
 cp .env.example .env   # paste SARVAM_API_KEY from https://indus.sarvam.ai/key-management

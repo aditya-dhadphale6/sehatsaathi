@@ -55,3 +55,10 @@ memory and weekly LLM report cards.
 ## Safety
 Coach prompt forbids diagnosis, pushes doctor for pain/injury, vegetarian-first
 meals, one small step — motivation without medical claims. Disclaimer in UI.
+
+## Live verification (25 Dec 2026, night session)
+- Chat `sarvam-105b-conversations`: 200, Hindi + Marathi replies verified.
+- TTS `bulbul:v3` speaker `shubh`: 200, WAV audio returned.
+- Translate `mayura:v1`: 200 after fixing mode `colloquial` -> `modern-colloquial` (invalid mode returns 400).
+- STT `saaras:v4`: key-ready, pending real-audio verification.
+- Fallback chain: Sarvam failure -> intent-aware demo coach in requested language -> browser speech. Demo never breaks.
