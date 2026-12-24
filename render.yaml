@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: sehatsaathi
+    runtime: node
+    plan: free
+    buildCommand: echo "zero dependencies"
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: NODE_ENV
+        value: production

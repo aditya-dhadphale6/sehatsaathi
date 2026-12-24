@@ -46,3 +46,16 @@ Zero dependencies — Node 18+ only.
 - 30 Dec: Submit
 
 *Not medical advice. For pain or injury, see a doctor.*
+
+## Deploy (one click)
+- **Render:** New Web Service → this repo → `render.yaml` is auto-detected → set `SARVAM_API_KEY` env var → deploy. Health check `/api/health`.
+- **Docker:** `docker build -t sehatsaathi . && docker run -p 4173:4173 -e SARVAM_API_KEY=... sehatsaathi`
+- **Any Node host:** `SARVAM_API_KEY=... npm start` (zero dependencies, Node 18+).
+Without a key the app runs in full demo mode — it never breaks in front of judges.
+
+## Live verification log
+- Chat sarvam-105b-conversations: 200 Hindi + Marathi
+- TTS bulbul:v3: 200 WAV
+- Translate mayura:v1: 200 (mode modern-colloquial)
+- STT saaras:v4: 200 — TTS-generated Hindi audio transcribed back exactly:
+  "आज मैंने 20 मिनट वॉक किया और 2 लीटर पानी पिया।"
