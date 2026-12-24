@@ -1,6 +1,6 @@
 <!doctype html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SehatSaathi — सेहत साथी</title><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg">
-<meta name="theme-color" content="#0b1020"><style>
+<meta name="theme-color" content="#0b1020"><meta name="description" content="SehatSaathi — voice-first fitness and habit coach in 11 Indian languages, built on Sarvam AI."><style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#0b1020;color:#eef2ff}
 .wrap{max-width:760px;margin:auto;padding:20px}h1{font-size:34px;margin:8px 0}.sub{opacity:.8}
 .card{background:#151c36;border:1px solid #2a3560;border-radius:16px;padding:16px;margin:14px 0}
@@ -16,14 +16,23 @@ button:disabled{opacity:.5}select,input,textarea{width:100%;padding:11px;border-
 .week{display:flex;gap:6px;align-items:flex-end;height:84px;margin-top:10px}
 .day{flex:1;text-align:center;font-size:11px;opacity:.9}.bar{background:#26315e;border-radius:6px 6px 0 0;margin:0 auto;width:70%}
 .bar.full{background:#5ee08a}.bar.part{background:#ffb020}label{font-size:14px;opacity:.9}
+
+:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
+.progress{height:12px;background:#0e1530;border-radius:99px;overflow:hidden;margin:12px 0}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#ff7a1a,#5ee08a);border-radius:99px;transition:width .5s}
+.hero{background:linear-gradient(135deg,#18224a,#101936);border:1px solid #33427a}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:#5ee08a;color:#062b16;font-weight:800;padding:13px 20px;border-radius:99px;transition:.35s;z-index:9;box-shadow:0 12px 40px #0008}
+#toast.show{transform:translate(-50%,0)}
+.typing{animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.35}}
+@media(max-width:560px){h1{font-size:28px}.wrap{padding:14px}.msg{max-width:96%}button{min-height:44px}}
 </style></head><body><div class="wrap">
 <h1>🌿 SehatSaathi <span class="badge" id="mode">…</span></h1>
 <p class="sub">Voice-first fitness &amp; habit coach in your language — Hindi, Marathi, Tamil, Telugu &amp; more. Built on Sarvam AI.</p>
 
-<div class="card"><div class="row" style="justify-content:space-between">
+<div class="card hero"><p class="sub" id="greeting" style="margin:0 0 6px"></p><div class="row" style="justify-content:space-between">
 <div><div class="streak" id="streak">0 🔥</div><div>day streak · today: <span id="todayScore">0/5</span> · best: <span id="best">0</span></div></div>
 <button class="alt" onclick="shareCard()">📸 Streak card</button></div>
-<div id="habits"></div>
+<div class="progress" aria-label="Today progress"><i id="progressBar" style="width:0%"></i></div><div id="habits"></div>
 <div class="row"><input id="newHabit" maxlength="60" placeholder="Add habit e.g. 20 push-ups" style="flex:1"><button onclick="addHabit()">Add</button></div>
 <div class="week" id="week"></div><p class="sub" style="margin:4px 0 0">Last 7 days</p></div>
 
@@ -39,7 +48,7 @@ button:disabled{opacity:.5}select,input,textarea{width:100%;padding:11px;border-
 <button class="alt" id="recBtn" onclick="record()">🎤 Speak</button>
 <button class="alt" onclick="speak()">🔊 Listen</button>
 <label><input type="checkbox" id="autoSpeak" style="width:auto"> Auto-listen</label></div></div>
-<p class="sub">Not medical advice. For pain or injury, see a doctor.</p></div>
+<div id="toast" role="status" aria-live="polite"></div><p class="sub">Not medical advice. For pain or injury, see a doctor.</p></div>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -58,11 +67,12 @@ function streaks(){let s=0,d=new Date();while(true){const k=key(d);
 function render(){$('habits').innerHTML=habits.map((h,i)=>`<div class="habit"><span class="${log[today].includes(i)?'done':''}">${log[today].includes(i)?'✅':'⬜'} ${esc(h)}</span>
 <span class="row"><button class="alt" onclick="toggle(${i})">${log[today].includes(i)?'Undo':'Done'}</button>
 <button class="alt" onclick="delHabit(${i})" title="Remove habit">✕</button></span></div>`).join('');
- $('todayScore').textContent=log[today].length+'/'+habits.length;
+ $('todayScore').textContent=log[today].length+'/'+habits.length;$('progressBar').style.width=(habits.length?log[today].length/habits.length*100:0)+'%';
  const{s,best}=streaks();$('streak').textContent=s+' 🔥';$('best').textContent=best;
  $('week').innerHTML=[...Array(7)].map((_,n)=>{const d=new Date();d.setDate(d.getDate()-(6-n));const k=key(d),sc=dayScore(k);
   return `<div class="day"><div class="bar ${sc>=0.99?'full':sc>0?'part':''}" style="height:${Math.max(6,sc*56)}px"></div>${'SMTWTFS'[d.getDay()]}<br>${(log[k]||[]).length}/${habits.length}</div>`}).join('')}
-function toggle(i){const a=log[today];a.includes(i)?a.splice(a.indexOf(i),1):a.push(i);save()}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
+function toggle(i){const a=log[today];if(a.includes(i))a.splice(a.indexOf(i),1);else{a.push(i);toast(a.length===habits.length?'🎉 All habits done today!':'✅ '+habits[i]+' done')}save()}
 function delHabit(i){habits.splice(i,1);for(const k in log)log[k]=log[k].filter(x=>x!==i).map(x=>x>i?x-1:x);save()}
 function addHabit(){const v=$('newHabit').value.trim().slice(0,60);if(v&&habits.length<12){habits.push(v);$('newHabit').value='';save()}}
 const CHIPS=[['😴 थका हूँ','I feel tired today'],['🥗 Meal idea','Suggest a vegetarian meal for today'],['💪 Workout','Give me today\'s workout'],['📊 Weekly report','Give my weekly report'],['💧 Water','Remind me about water']];
@@ -72,7 +82,7 @@ function bubble(text,who){const d=document.createElement('div');d.className='msg
 function context(){const{s}=streaks();const wk=[...Array(7)].map((_,n)=>{const d=new Date();d.setDate(d.getDate()-n);return (log[key(d)]||[]).length}).join(',');
  return `Streak ${s} days. Today ${log[today].length}/${habits.length} done: ${log[today].map(i=>habits[i]).join(', ')||'none yet'}. Pending: ${habits.filter((_,i)=>!log[today].includes(i)).join(', ')}. Last7days done-counts: ${wk}.`}
 async function ask(){const text=$('msg').value.trim();$('askBtn').disabled=true;
- if(text)bubble(text,'me');const wait=bubble('…','coach');
+ if(text)bubble(text,'me');const wait=bubble('Coach is thinking…','coach');wait.classList.add('typing');
  try{const r=await fetch('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},
   body:JSON.stringify({message:text,language:$('lang').value,context:context(),history})});
   const j=await r.json();wait.textContent=j.reply;$('mode').textContent=j.mode;
@@ -109,5 +119,9 @@ function shareCard(){const{s}=streaks();const c=document.createElement('canvas')
  const a=document.createElement('a');a.download='sehatsaathi-streak.png';a.href=c.toDataURL('image/png');a.click()}
 fetch('/api/health').then(r=>r.json()).then(j=>$('mode').textContent=j.mode==='sarvam'?'Sarvam live':'demo mode').catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+const hr=new Date().getHours();$('greeting').textContent=(hr<12?'🌅 Good morning':hr<17?'☀️ Good afternoon':'🌙 Good evening')+' — one small step today.';
+$('lang').value=localStorage.getItem('ss_lang')||'hi-IN';$('lang').onchange=()=>localStorage.setItem('ss_lang',$('lang').value);
+$('msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
+$('newHabit').addEventListener('keydown',e=>{if(e.key==='Enter')addHabit()});
 render();
 </script></body></html>
