@@ -77,7 +77,7 @@ const MIME = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.cs
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   if (url.pathname === '/api/health')
-    return json(res, 200, { ok:true, mode: KEY?'sarvam':'demo', languages:Object.keys(LANGS),
+    return json(res, 200, { ok:true, version:'1.1.0', uptime_s:Math.round(process.uptime()), mode: KEY?'sarvam':'demo', languages:Object.keys(LANGS),
       apis:['chat:sarvam-105b-conversations','tts:bulbul:v3','stt:saaras:v4','translate:mayura:v1'] });
   if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
     if (rateLimited(req.socket.remoteAddress || '?')) return json(res, 429, { error:'Too many requests, slow down a little.' });
@@ -96,7 +96,7 @@ const server = http.createServer(async (req, res) => {
       }
       const raw = await readBody(req, 64*1024);
       let b; try { b = JSON.parse(raw.toString() || '{}'); } catch { return json(res, 400, { error:'Invalid JSON.' }); }
-      const lang = LANGS[b.language] ? b.language : 'hi-IN';
+      const lang = LANGS[b.language] ? b.language : 'hi-IN'; req._lang=lang; req._msg=String(b.message||'');
       if (url.pathname === '/api/coach') {
         const msg = String(b.message||'').slice(0,1000), ctx = String(b.context||'').slice(0,800);
         const history = Array.isArray(b.history) ? b.history.slice(-6)
@@ -119,7 +119,7 @@ const server = http.createServer(async (req, res) => {
         const text = String(b.text||'').slice(0,1000);
         if (!text) return json(res, 400, { error:'No text.' });
         if (!KEY) return json(res, 200, { translated:text, mode:'demo' });
-        const j = await sarvam('/translate', { input:text, source_language_code:'auto', target_language_code:lang, model:'mayura:v1', mode:'colloquial' });
+        const j = await sarvam('/translate', { input:text, source_language_code:'auto', target_language_code:lang, model:'mayura:v1', mode:'modern-colloquial' });
         return json(res, 200, { translated: j.translated_text || text, mode:'sarvam' });
       }
       return json(res, 404, { error:'not found' });
@@ -127,7 +127,7 @@ const server = http.createServer(async (req, res) => {
       if (String(e.message) === 'too_large') return json(res, 413, { error:'Payload too large.' });
       console.error('api error', url.pathname, e.message); // server-side only, never leaks key/upstream body
       // Demo fallback keeps the live demo alive even if Sarvam hiccups.
-      if (url.pathname === '/api/coach') return json(res, 200, { reply: demoReply('hi-IN',''), mode:'demo-fallback' });
+      if (url.pathname === '/api/coach') return json(res, 200, { reply: demoReply(req._lang||'hi-IN', req._msg||''), mode:'demo-fallback' });
       if (url.pathname === '/api/tts') return json(res, 200, { audio:null, mode:'demo-fallback' });
       if (url.pathname === '/api/stt') return json(res, 200, { transcript:null, mode:'demo-fallback' });
       return json(res, 502, { error:'Upstream unavailable, try again.' });
