@@ -1,7 +1,14 @@
-# Progress post draft (Day 2)
-Building SehatSaathi for the Sarvam Year-End Hackathon 🌿
-A voice-first fitness coach that speaks Hindi, Marathi, Tamil & 8 more Indian languages — because health apps shouldn't need English.
-Today: onboarding, daily check-in (energy/sleep/body), vegetarian meal engine with protein counts, and live-verified Sarvam chat + voice + translate + speech-to-text.
-Consistency beats intensity. 🔥
-@SarvamAI @SarvamForDevs #BuildWithSarvam
-Repo: https://github.com/aditya-dhadphale6/sehatsaathi
+Day 1 of the @SarvamAI Year-End Hackathon 🌊
+
+Building SehatSaathi — सेहत साथी — a health companion with no buttons and
+no text. Just an ocean on white sky, and a voice that asks like a doctor:
+"नमस्ते। आज कैसा महसूस हो रहा है?"
+
+पानी ही जीवन है — water is life, good life is good sehat. So the waves
+rise when you speak, swell while he thinks, roll while he answers.
+
+For parents who will never type into an English fitness app, but will talk.
+Sarvam chat + Bulbul voice + Saaras listening + Mayura translation,
+11 Indian languages.
+
+@SarvamForDevs #BuildWithSarvam

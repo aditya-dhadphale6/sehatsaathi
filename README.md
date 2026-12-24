@@ -59,3 +59,14 @@ Without a key the app runs in full demo mode — it never breaks in front of jud
 - Translate mayura:v1: 200 (mode modern-colloquial)
 - STT saaras:v4: 200 — TTS-generated Hindi audio transcribed back exactly:
   "आज मैंने 20 मिनट वॉक किया और 2 लीटर पानी पिया।"
+
+## Structure
+```
+frontend/   ocean UI, voice loop, PWA — no buttons, only सेहत साथी
+backend/    API server: Sarvam client, doctor coach, meals, security
+database/   store API, Postgres schema + migrations, seed data
+tests/      28-check smoke suite, CI on every push
+deploy/     Dockerfile · render.yaml blueprint at root
+docs/       requirements, architecture, demo script, submission checklist
+```
+Run: `npm start` · Test: `npm test` · Live Sarvam: set `SARVAM_API_KEY`.
