@@ -1,6 +1,6 @@
 // SehatSaathi test suite — demo mode (no key needed). Run: npm test
 const assert = require('assert');
-const { server, demoReply, intentOf, LANGS } = require('../server');
+const { server, demoReply, intentOf, LANGS, mealIdeas } = require('../server');
 let pass = 0; const ok = (name, cond) => { assert(cond, name); pass++; console.log('  ✓', name); };
 
 server.listen(0, async () => {
@@ -21,6 +21,11 @@ server.listen(0, async () => {
     ok('health ok', h.ok && h.languages.length === 11);
     const homeRes = await fetch(base+'/'); const home = await homeRes.text();
     ok('home serves app', home.includes('SehatSaathi') && home.includes('manifest'));
+    ok('onboarding + checkin + meals UI', home.includes('onboard') && home.includes('Daily check-in') && home.includes('meal ideas'));
+    ok('meal engine muscle sorted', mealIdeas('muscle')[0].protein >= mealIdeas('muscle')[3].protein);
+    ok('meal engine Hindi display', /[\u0900-\u097F]/.test(mealIdeas('balanced','hi-IN')[0].display));
+    const meals = await (await post('/api/meals',{goal:'fatloss',language:'mr-IN'})).json();
+    ok('meals api 4 veg ideas', meals.meals.length===4 && meals.meals.every(m=>m.protein>0));
     ok('security headers', homeRes.headers.get('x-content-type-options') === 'nosniff'
       && (homeRes.headers.get('content-security-policy')||'').includes("default-src 'self'"));
     ok('manifest served', (await fetch(base+'/manifest.webmanifest')).status === 200);
