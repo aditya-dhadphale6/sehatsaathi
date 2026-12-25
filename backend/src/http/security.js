@@ -6,7 +6,7 @@ function rateLimited(ip){ const now = Date.now(), win = hits.get(ip) || [];
   return fresh.length > 60; }
 function send(res, code, type, data, extra={}){ res.writeHead(code, { 'Content-Type':type,
   'X-Content-Type-Options':'nosniff', 'X-Frame-Options':'DENY', 'Referrer-Policy':'no-referrer',
-  'Content-Security-Policy':"default-src 'self'; script-src 'self' '; style-src 'self'; media-src 'self' data: blob:; img-src 'self' data: blob:",
+  'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self' data: blob:; img-src 'self' data: blob:",
   ...extra }); res.end(data); }
 const json = (res, code, obj) => send(res, code, 'application/json', JSON.stringify(obj));
 function readBody(req, cap){ return new Promise((resolve, reject)=>{ const chunks=[]; let n=0;

@@ -16,6 +16,15 @@ server.listen(0, async () => {
     ok('demo unknown lang falls back', demoReply('xx-XX','hi').length > 10);
     ok('11 languages', Object.keys(LANGS).length === 11);
 
+    // frontend assets must be valid JS/CSS, not HTML-wrapped (phone-loop regression)
+    const fs=require('fs'),vm=require('vm'),path=require('path');
+    for(const f of ['frontend/js/app.js','frontend/js/ocean.js','frontend/sw.js']){
+      const src=fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+      let parses=true; try{ new vm.Script(src) }catch(e){ parses=false }
+      ok(f+' parses as JS', parses && !src.includes('<script')); }
+    const css=fs.readFileSync(path.join(__dirname,'..','frontend/css/app.css'),'utf8');
+    ok('app.css is pure CSS', !css.includes('<style') && css.includes('#ocean'));
+
     // health + static + PWA assets
     const h = await (await fetch(base+'/api/health')).json();
     ok('health ok', h.ok && h.languages.length === 11);

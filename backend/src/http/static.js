@@ -11,6 +11,6 @@ function serveStatic(req, res, url) {
   if (!fp.startsWith(PUBLIC)) return send(res, 403, 'text/plain', 'forbidden');
   fs.readFile(fp, (e, d) => e ? send(res, 404, 'text/plain', 'not found')
     : send(res, 200, MIME[path.extname(fp)] || 'application/octet-stream', d,
-        { 'Cache-Control': rel === 'index.html' ? 'no-cache' : 'public, max-age=3600' }));
+        { 'Cache-Control': 'no-cache' }));
 }
 module.exports = { serveStatic };

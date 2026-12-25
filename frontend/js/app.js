@@ -1,9 +1,9 @@
 // Voice conversation, like a doctor: he speaks first, listens, asks.
 // iOS rules honoured: greeting pre-loaded, tap unlocks audio, mic audio
 // converted to WAV for Saaras, tap never kills a thinking/speaking reply.
-<script>
 const $=id=>document.getElementById(id);
-const LANG=localStorage.getItem('ss_lang')||'hi-IN';
+let LANG=localStorage.getItem('ss_lang')||'hi-IN';
+const SUPPORTED=['hi-IN','mr-IN','en-IN','ta-IN','te-IN','bn-IN','kn-IN','ml-IN','gu-IN','pa-IN','od-IN'];
 let state='idle',history=[],stream=null,recorder=null,chunks=[],audioCtx=null,levelRaf=null,micLevel=0,currentAudio=null,started=false;
 const FIRST={'hi-IN':'नमस्ते। मैं आपका सेहत साथी हूँ। आज कैसा महसूस हो रहा है?',
  'mr-IN':'नमस्कार। मी तुमचा सेहत साथी आहे. आज कसं वाटतंय?',
@@ -11,6 +11,12 @@ const FIRST={'hi-IN':'नमस्ते। मैं आपका सेहत 
 const AGAIN={'hi-IN':'माफ़ कीजिए, आवाज़ साफ़ नहीं आई। फिर से बताइए, आज कैसा महसूस हो रहा है?',
  'mr-IN':'माफ करा, आवाज स्पष्ट आला नाही. पुन्हा सांगा, आज कसं वाटतंय?',
  'en-IN':'Sorry, I could not hear that clearly. Tell me again, how are you feeling today?'};
+const BYE={'hi-IN':'कोई बात नहीं। जब मन हो, फिर छूकर बात कीजिए। मैं यहीं हूँ।',
+ 'mr-IN':'काही हरकत नाही. मन झालं की पुन्हा स्पर्श करून बोला. मी इथेच आहे.',
+ 'en-IN':'No problem. Tap again whenever you feel like talking. I am right here.'};
+const MIC={'hi-IN':'माइक की अनुमति नहीं मिली। ब्राउज़र सेटिंग में माइक चालू करके फिर छूइए।',
+ 'mr-IN':'माइकची परवानगी मिळाली नाही. ब्राउझर सेटिंगमध्ये माइक चालू करून पुन्हा स्पर्श करा.',
+ 'en-IN':'Microphone permission was not given. Allow the microphone in browser settings, then tap again.'};
 function setState(s){state=s;document.body.dataset.state=s;$('sr').textContent=s}
 
 /* ---------- voice conversation, like a doctor ---------- */
@@ -77,10 +83,16 @@ async function blobToWav(blob){unlockAudio();
  for(let i=0;i<data.length;i++){const x=Math.max(-1,Math.min(1,data[i]));
   v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}
  return new Blob([buf],{type:'audio/wav'})}
+function deviceId(){let id=localStorage.getItem('ss_device');
+ if(!id){id='d'+Math.random().toString(36).slice(2,10);localStorage.setItem('ss_device',id)}return id}
+function saveCheckin(transcript){try{api('/api/checkins',{method:'POST',
+ headers:{'Content-Type':'application/json'},
+ body:JSON.stringify({userId:deviceId(),entry:{text:transcript.slice(0,300),language:LANG,source:'voice'}})}).catch(()=>{})}catch(e){}}
 async function converse(){started=true;unlockAudio();
  await speak(FIRST[LANG]||FIRST['hi-IN'],firstAudioPromise);
  if(!started)return;
- try{stream=await navigator.mediaDevices.getUserMedia({audio:true});log('mic-ok')}catch(e){log('mic-error '+(e&&e.name));started=false;setState('idle');return}
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:true});log('mic-ok')}catch(e){log('mic-error '+(e&&e.name));await speak(MIC[LANG]||MIC['hi-IN']);started=false;setState('idle');return}
+ let silent=0;
  while(started){
   let blob;try{blob=await listen()}catch(e){break}
   if(!started)break;
@@ -88,15 +100,20 @@ async function converse(){started=true;unlockAudio();
   let transcript='';
   try{const wav=await blobToWav(blob).catch(()=>blob);
    const r=await api('/api/stt',{method:'POST',headers:{'Content-Type':wav.type||'audio/wav','x-language':LANG},body:wav});
-   transcript=(await r.json()).transcript||'';log('transcript-len '+transcript.length)}catch(e){log('stt-error')}
+   const j=await r.json();transcript=j.transcript||'';
+   if(j.language&&SUPPORTED.includes(j.language)&&j.language!==LANG){LANG=j.language;localStorage.setItem('ss_lang',LANG);log('lang-switch '+LANG)}
+   log('transcript-len '+transcript.length)}catch(e){log('stt-error')}
   if(!started)break;
-  if(!transcript.trim()){await speak(AGAIN[LANG]||AGAIN['hi-IN']);continue}
+  if(!transcript.trim()){silent++;
+   if(silent>=2){await speak(BYE[LANG]||BYE['hi-IN']);break}
+   await speak(AGAIN[LANG]||AGAIN['hi-IN']);continue}
+  silent=0;saveCheckin(transcript);
   let reply='';
   try{const r=await api('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({message:transcript,language:LANG,history,context:'Voice conversation. Ask like a caring doctor.'})});
    reply=(await r.json()).reply||''}catch(e){}
   if(!started)break;
-  history.push({role:'user',content:transcript},{role:'assistant',content:reply});history=history.slice(-8);
+  if(reply)history.push({role:'user',content:transcript},{role:'assistant',content:reply});history=history.slice(-8);
   await speak(reply||(AGAIN[LANG]||AGAIN['hi-IN']));
  }
  setState('idle')}
