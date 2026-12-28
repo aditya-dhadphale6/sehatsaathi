@@ -11,10 +11,13 @@ deploy/     Dockerfile (Render blueprint: ../render.yaml)
 docs/       REQUIREMENTS · ARCHITECTURE · DEMO-SCRIPT · SUBMISSION · PROGRESS
 ```
 
-Flow: phone voice → WAV on device → POST /api/stt (Saaras) → /api/coach
-(sarvam-105b, doctor prompt) → /api/tts (Bulbul) → spoken reply.
+Flow: phone voice → 16kHz WAV on device → POST /api/stt (Saaras v4,
+language auto-detect + health keyterms) → /api/coach (sarvam-105b, doctor
+prompt + check-in memory/streak) → /api/tts (Bulbul v3, cached) → spoken reply.
 Mayura translate + vegetarian meals + check-ins sit behind the same API.
-Every route degrades to demo mode instead of erroring in front of a user.
+Red-flag symptoms bypass the LLM to fixed doctor/112 guidance.
+Demo mode (no key): browser speech recognition + intent demo coach +
+browser voice, so the loop converses end-to-end either way.
 Key lives only in backend config from environment, never in frontend/repo.
 
 ## Why this shape

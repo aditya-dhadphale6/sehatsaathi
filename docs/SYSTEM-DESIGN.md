@@ -16,7 +16,12 @@ Bottleneck order: Sarvam latency > Sarvam cost > single instance > JSON store.
 ## Latency budget (voice turn, target p95 < 4s to first audio)
 STT 0.8s · coach 1.2s (≤38 words, capped tokens) · TTS 0.8s (cache hits ~0)
 · network 0.5s. Thinking ocean covers the gap honestly.
-Next: streaming STT/TTS + sentence-by-sentence TTS pipelining.
+Done 28 Dec: sentence-by-sentence TTS pipelining — /api/coach returns
+speakable sentences (danda-aware, decimals intact, tiny fragments merged,
+capped at 5); the phone plays sentence 1 while sentence 2 synthesises, so
+TTS cost to first audio is one short sentence, not the whole reply. Client
+logs first-audio-ms per turn for real-device measurement.
+Next: streaming STT (partial transcripts) + coach token streaming.
 
 ## Scale phases (trigger → change, nothing before its trigger)
 1. **100 users** — permanent deploy, Postgres (schema ready), TTS cache (done),
@@ -37,12 +42,16 @@ Health data: consent first, export/delete self-serve, never sold, encrypted
 at rest (Postgres), TLS everywhere.
 
 ## Reliability
-Demo fallback per route · 25s upstream timeout · rate limit · body caps ·
-graceful shutdown (done) · health vs readiness split (done) · CI on push ·
+Demo fallback per route (browser ears/voice when no key) · per-call upstream
+timeouts (STT/coach 20s, TTS 15s, translate 10s) · per-client-IP rate limit
+(real IP behind the proxy, not the shared proxy bucket) · body caps ·
+graceful shutdown (done) · health vs readiness split (done) ·
+client voice-loop events in structured logs (/api/log) ·
 backups once Postgres lands · error budget: voice loop success ≥ 99%.
 
 ## Safety & quality
-Never diagnose; red-flag symptoms → doctor advice (prompt-enforced + evals).
+Never diagnose; red-flag symptoms bypass the LLM to fixed doctor/112
+guidance (done, tested) + prompt-enforced doctor advice.
 Per-language golden conversations tested before every prompt change.
 Abuse: per-IP + per-user limits, max turn length, content filters.
 

@@ -1,1 +1,44 @@
-{"background_color":"#ffffff","description":"Voice-first fitness & habit coach in Indian languages, built on Sarvam AI","display":"standalone","icons":[{"purpose":"any","sizes":"any","src":"/icon.svg","type":"image/svg+xml"}],"name":"SehatSaathi — सेहत साथी","short_name":"SehatSaathi","start_url":"/","theme_color":"#ffffff"}
+{
+ "name": "SehatSaathi — सेहत साथी",
+ "short_name": "SehatSaathi",
+ "description": "Voice-first fitness & habit coach in Indian languages, built on Sarvam AI",
+ "lang": "hi",
+ "dir": "ltr",
+ "id": "/",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#ffffff",
+ "theme_color": "#ffffff",
+ "categories": [
+  "health",
+  "fitness",
+  "lifestyle"
+ ],
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "/icon.svg",
+   "sizes": "any",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  }
+ ]
+}
