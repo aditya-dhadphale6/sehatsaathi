@@ -27,7 +27,7 @@ async function handle(req, res) {
       return json(res, 200, { ready: true, mode: KEY ? 'sarvam' : 'demo', tts_cache: ttsCache.size() });
     if (url.pathname === '/api/metrics') return json(res, 200, metrics.snapshot());
     if (url.pathname === '/api/health')
-      return json(res, 200, { ok: true, version: '1.7.0', uptime_s: Math.round(process.uptime()),
+      return json(res, 200, { ok: true, version: '1.9.0', uptime_s: Math.round(process.uptime()),
         mode: KEY ? 'sarvam' : 'demo', languages: Object.keys(LANGS),
         apis: ['chat:sarvam-105b-conversations', 'tts:bulbul:v3', 'stt:saaras:v4', 'translate:mayura:v1'] });
     if (req.method === 'POST' && url.pathname === '/api/log') {

@@ -59,13 +59,24 @@ const MIC={'hi-IN':'माइक की अनुमति नहीं मि�
  'gu-IN':'માઇકની પરવાનગી મળી નહીં. બ્રાઉઝર સેટિંગમાં માઇક ચાલુ કરીને ફરી સ્પર્શ કરો.',
  'pa-IN':'ਮਾਈਕ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਮਿਲੀ। ਬ੍ਰਾਊਜ਼ਰ ਸੈਟਿੰਗ ਵਿੱਚ ਮਾਈਕ ਚਾਲੂ ਕਰਕੇ ਫਿਰ ਛੂਹੋ।',
  'od-IN':'ମାଇକ୍ ଅନୁମତି ମିଳିଲା ନାହିଁ। ବ୍ରାଉଜର ସେଟିଂରେ ମାଇକ୍ ଚାଲୁ କରି ପୁଣି ଛୁଅନ୍ତୁ।'};
+const NET={'hi-IN':'माफ़ कीजिए, नेटवर्क धीमा है। एक पल रुकिए, फिर से बताइए।',
+ 'mr-IN':'माफ करा, नेटवर्क हळू आहे. एक क्षण थांबा, पुन्हा सांगा.',
+ 'en-IN':'Sorry, the network is slow. Wait a moment, then tell me again.'};
 function setState(s){state=s;document.body.dataset.state=s;$('sr').textContent=s}
 function log(ev){try{fetch('/api/log',{method:'POST',headers:{'Content-Type':'application/json'},
  body:JSON.stringify({ev,ua:navigator.userAgent.slice(0,80)})}).catch(()=>{})}catch(e){}}
-async function api(path,opts={}){return fetch(path,opts)}
+async function api(path,opts={},timeoutMs=45000){
+ for(let attempt=0;;attempt++){const ctl=new AbortController();
+  const t=setTimeout(()=>ctl.abort(),timeoutMs);
+  try{const r=await fetch(path,{...opts,signal:ctl.signal});clearTimeout(t);return r}
+  catch(e){clearTimeout(t);log('api-error '+path+' '+(e&&e.name));
+   if(attempt>=1)throw e;await new Promise(r=>setTimeout(r,1500))}}}
 // Know the mode before the first tap: demo server -> browser ears from turn one.
-fetch('/api/health').then(r=>r.json()).then(h=>{if(h.mode!=='sarvam'&&SR)useBrowserSTT=true;
- log('mode '+h.mode+' browserSTT='+useBrowserSTT)}).catch(()=>{});
+(async()=>{for(let i=0;i<8;i++){try{const r=await fetch('/api/health');
+  const h=await r.json();if(h.mode!=='sarvam'&&SR)useBrowserSTT=true;
+  log('mode '+h.mode+' browserSTT='+useBrowserSTT);return}
+ catch(e){await new Promise(r=>setTimeout(r,4000))}}
+ if(SR)useBrowserSTT=true;log('mode unknown, browserSTT='+useBrowserSTT)})();
 let playCtx=null,firstAudioPromise=null;
 function unlockAudio(){try{if(!playCtx)playCtx=new (window.AudioContext||window.webkitAudioContext)();
  if(playCtx.state==='suspended'||playCtx.state==='interrupted')playCtx.resume()}catch(e){}}
@@ -86,8 +97,12 @@ async function pickFirstLine(){try{
   clearTimeout(t);const s=(await r.json()).stats;
   if(s&&s.total&&s.streak>=1&&BACK[LANG])firstLine=BACK[LANG](s.streak);
   log('first-line streak='+(s?s.streak:0))}catch(e){}}
-firstAudioPromise=pickFirstLine().then(()=>fetchTTS(firstLine)).then(a=>{log('tts-preload '+(a?a.length:0));
- if(a)greetEl.src='data:audio/wav;base64,'+a;return a}).catch(()=>{log('tts-preload-error');return null});
+firstAudioPromise=pickFirstLine().then(()=>fetchTTS(firstLine))
+ .then(async a=>{if(!a){await new Promise(r=>setTimeout(r,5000));
+   a=await fetchTTS(firstLine).catch(()=>null);log('tts-preload-retry '+(a?a.length:0))}
+  log('tts-preload '+(a?a.length:0));
+  if(a)greetEl.src='data:audio/wav;base64,'+a;return a})
+ .catch(()=>{log('tts-preload-error');return null});
 function playEl(text){ // one shared element: iOS trusts it after the first tap
  return new Promise((done,rej)=>{let settled=false;
   const finish=fn=>{if(!settled){settled=true;clearTimeout(timer);fn()}};
@@ -173,8 +188,9 @@ async function blobToWav(blob){unlockAudio();
 async function listenSaaras(){ // record -> WAV -> Saaras auto-detect
  const blob=await listen();setState('thinking');
  const wav=await blobToWav(blob).catch(()=>blob);
- const r=await api('/api/stt',{method:'POST',headers:{'Content-Type':wav.type||'audio/wav','x-language':LANG},body:wav});
- const j=await r.json();
+ let j;try{const r=await api('/api/stt',{method:'POST',headers:{'Content-Type':wav.type||'audio/wav','x-language':LANG},body:wav},30000);
+  j=await r.json()}catch(e){log('stt-net-error');
+  if(SR){useBrowserSTT=true;return listenBrowser()}throw e}
  if((j.mode==='demo'||j.mode==='demo-fallback')&&SR){useBrowserSTT=true;log('stt-demo-switch-browser');
   return listenBrowser()}
  if(j.language&&SUPPORTED.includes(j.language)&&j.language!==LANG&&
@@ -192,7 +208,7 @@ async function converse(){started=true;unlockAudio();
   await speak(firstLine,firstAudioPromise);
   if(!useBrowserSTT){try{stream=await navigator.mediaDevices.getUserMedia({audio:true});log('mic-ok')}
    catch(e){log('mic-error '+(e&&e.name));await speak(MIC[LANG]);return}}
-  let silent=0;
+  let silent=0,netFails=0;
   while(started){
    let transcript='';
    try{transcript=useBrowserSTT&&SR?await listenBrowser():await listenSaaras()}
@@ -212,15 +228,20 @@ async function converse(){started=true;unlockAudio();
     else await speak(INSTALL_IOS[LANG]||INSTALL_IOS['en-IN']);
     break}
    saveCheckin(transcript);
-   let reply='',sentences=null;
+   let reply='',sentences=null,netFail=false;
    try{const r=await api('/api/coach',{method:'POST',headers:{'Content-Type':'application/json'},
      body:JSON.stringify({message:transcript,language:LANG,history,userId:deviceId(),
       context:'Voice conversation. Ask like a caring doctor.'})});
-    const cj=await r.json();reply=cj.reply||'';sentences=cj.sentences||null}catch(e){}
+    const cj=await r.json();reply=cj.reply||'';sentences=cj.sentences||null}
+   catch(e){netFail=true;log('coach-net-error')}
    if(!started)break;
    if(reply)history.push({role:'user',content:transcript},{role:'assistant',content:reply});
    history=history.slice(-8);
-   if(reply)await speakSentences(sentences,reply);else await speak(AGAIN[LANG]);
+   if(reply){netFails=0;await speakSentences(sentences,reply)}
+   else if(netFail){netFails++;
+    if(netFails>=2){await speak(BYE[LANG]);break}
+    await speak(NET[LANG]||NET['en-IN'])}
+   else await speak(AGAIN[LANG]);
   }
  }finally{ // whatever ended the loop, the next tap must be able to start again
   started=false;setState('idle');

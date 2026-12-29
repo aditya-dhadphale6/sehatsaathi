@@ -67,7 +67,7 @@ never in the browser or repo. Design: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.m
 ```bash
 cp .env.example .env   # paste SARVAM_API_KEY from https://indus.sarvam.ai/key-management
 npm start              # http://localhost:4173  (no key = demo mode, still converses)
-npm test               # 87-check test suite, no key needed
+npm test               # 93-check test suite, no key needed
 ```
 Zero dependencies — Node 18+ only.
 
@@ -95,7 +95,7 @@ Zero dependencies — Node 18+ only.
   LLM replies, water/activity/steps check-in extraction with per-day dedup,
   clock- and goal-aware meal plates, 72 tests ✅
 - 28 Dec: sentence-by-sentence TTS pipeline (first sentence speaks while
-  the rest synthesises), 87 tests ✅
+  the rest synthesises), 93 tests ✅
 - 29 Dec: demo video, submission write-up
 - 30 Dec: submit
 
@@ -104,7 +104,7 @@ Zero dependencies — Node 18+ only.
 frontend/   ocean UI, voice loop, PWA — no buttons, only सेहत साथी
 backend/    API server: Sarvam client, doctor coach, meals, security
 database/   store API (check-ins, streak stats), Postgres schema, seed data
-tests/      87-check smoke suite
+tests/      93-check smoke suite
 deploy/     Dockerfile · render.yaml blueprint at root
 docs/       requirements, architecture, system design, demo + submission
 ```

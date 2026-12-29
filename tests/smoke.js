@@ -89,7 +89,7 @@ server.listen(0, async () => {
     ok('security headers', homeRes.headers.get('x-content-type-options') === 'nosniff'
       && (homeRes.headers.get('content-security-policy')||'').includes("default-src 'self'"));
     ok('manifest served', (await fetch(base+'/manifest.webmanifest')).status === 200);
-    ok('service worker served', (await (await fetch(base+'/sw.js')).text()).includes('sehatsaathi-v9'));
+    ok('service worker served', (await (await fetch(base+'/sw.js')).text()).includes('sehatsaathi-v11'));
     const man = await (await fetch(base+'/manifest.webmanifest')).json();
     ok('manifest installable icons', man.display==='standalone'
       && man.icons.some(i=>i.sizes==='192x192') && man.icons.some(i=>i.sizes==='512x512')
@@ -149,6 +149,16 @@ server.listen(0, async () => {
     ok('metrics endpoint', typeof (await (await fetch(base+'/api/metrics')).json()).counters === 'object');
     ok('unknown api 404', (await post('/api/nope', {})).status === 404);
 
+    const appJs2 = await (await fetch(base+'/js/app.js')).text();
+    ok('frontend cold-start resilience', appJs2.includes('api-error')
+      && appJs2.includes('tts-preload-retry') && appJs2.includes('mode unknown'));
+    ok('frontend honest network line + loop survives', appJs2.includes('NET[')
+      && appJs2.includes('coach-net-error') && appJs2.includes('stt-net-error'));
+    const oceanJs = fs.readFileSync(path.join(__dirname,'..','frontend/js/ocean.js'),'utf8');
+    ok('ocean honours reduced-motion', oceanJs.includes('prefers-reduced-motion'));
+    ok('ocean pauses when hidden', oceanJs.includes('visibilitychange'));
+    ok('keyboard focus visible', fs.readFileSync(path.join(__dirname,'..','frontend/css/app.css'),'utf8').includes('focus-visible'));
+    ok('health version 1.9.0', h.version === '1.9.0');
     console.log(`\nSMOKE PASS — ${pass} checks, mode=${h.mode}`);
   } catch (e) { console.error('SMOKE FAIL', e); process.exitCode = 1; }
   server.close();

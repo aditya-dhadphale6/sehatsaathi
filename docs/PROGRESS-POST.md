@@ -93,3 +93,19 @@ still only सेहत साथी on screen.
 पानी ही जीवन है। No buttons. No text. Just a saathi you can send home.
 
 @SarvamForDevs #BuildWithSarvam
+
+---
+
+Day 6 of the @SarvamAI Year-End Hackathon 🌊
+
+SehatSaathi learned patience. Free servers sleep; networks drop; a saathi
+who goes silent at the first slow moment is no saathi. Now he waits out a
+cold start, retries his greeting, and if the network fails he says so
+honestly — "माफ़ कीजिए, नेटवर्क धीमा है" — and keeps listening instead of
+pretending he didn't hear you.
+
+93 tests green. Demo and submission pack ready for tomorrow.
+
+पानी ही जीवन है। No buttons. No text. Just a saathi who stays.
+
+@SarvamForDevs #BuildWithSarvam
